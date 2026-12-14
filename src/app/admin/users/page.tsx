@@ -135,7 +135,7 @@ export default function AdminUsersPage() {
   return (
     <PageShell title={PEOPLE_LABEL} wide>
       <form onSubmit={handleSubmit} className={styles.panel}>
-        <h2 className={styles.panelTitle}>{editingId ? "Редактирование сотрудника" : "Новый сотрудник"}</h2>
+        <h2 className={styles.panelTitle}>{editingId ? "Редактирование магссорианца" : "Новый магссорианец"}</h2>
         <div className={styles.fields}>
           <label className={styles.field}>
             <span className={styles.label}>ФИО</span>
@@ -176,7 +176,7 @@ export default function AdminUsersPage() {
         </div>
         <FormError message={error || null} />
         <div className={styles.actions}>
-          <Button type="submit" disabled={creating}>{editingId ? "Сохранить" : "Создать сотрудника"}</Button>
+          <Button type="submit" disabled={creating}>{editingId ? "Сохранить" : "Создать магссорианца"}</Button>
           {editingId && <Button type="button" variant="secondary" onClick={resetForm}>Отмена</Button>}
         </div>
       </form>
@@ -184,18 +184,18 @@ export default function AdminUsersPage() {
       {lastCreated && (
         <div className={styles.created}>
           <div className={styles.createdTitle}>Ссылка для установки пароля</div>
-          <p>Сотрудник: <strong>{lastCreated.email}</strong></p>
+          <p>Магссорианец: <strong>{lastCreated.email}</strong></p>
           <p className={styles.linkBox}>{lastCreated.link}</p>
           <div className={styles.linkActions}>
             <Button size="sm" onClick={copyLink}>{copied ? "Скопировано" : "Скопировать ссылку"}</Button>
             <Button size="sm" variant="secondary" onClick={() => setLastCreated(null)}>Скрыть</Button>
           </div>
-          <p className={styles.createdNote}>Передайте ссылку сотруднику лично. Она одноразовая, действует {lastCreated.days} дн. и больше не показывается: если потеряете, создайте новую кнопкой «Ссылка для пароля» в списке.</p>
+          <p className={styles.createdNote}>Передайте ссылку магссорианцу лично. Она одноразовая, действует {lastCreated.days} дн. и больше не показывается: если потеряете, создайте новую кнопкой «Ссылка для пароля» в списке.</p>
         </div>
       )}
 
       <div className={styles.listHead}>
-        <h2 className={styles.listTitle}>Все сотрудники <span className={styles.count}>{filtered.length}</span></h2>
+        <h2 className={styles.listTitle}>Все магссорианцы <span className={styles.count}>{filtered.length}</span></h2>
         <input className={`input ${styles.search}`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Поиск по имени, email, отделу" />
       </div>
 
