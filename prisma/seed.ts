@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { PrismaClient, Role } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
@@ -5,8 +6,11 @@ import bcrypt from "bcryptjs";
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
 
+// Тестовые аккаунты для локальной разработки. Пароль не зашит в код:
+// берётся из SEED_PASSWORD, а если его нет — генерируется случайный и печатается один раз.
 async function main() {
-  const passwordHash = await bcrypt.hash("password123", 10);
+  const password = process.env.SEED_PASSWORD || randomBytes(9).toString("base64url");
+  const passwordHash = await bcrypt.hash(password, 10);
 
   await prisma.user.upsert({
     where: { email: "employee@company.com" },
@@ -34,7 +38,8 @@ async function main() {
     },
   });
 
-  console.log("Готово: employee@company.com / hr@company.com, пароль у обоих: password123");
+  console.log(`Готово: employee@company.com и hr@company.com (если их ещё не было). Пароль у обоих: ${password}`);
+  console.log("Не запускайте seed на рабочей базе: настоящим сотрудникам пароли выдаются ссылкой в админке.");
 }
 
 main()

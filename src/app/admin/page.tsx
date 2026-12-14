@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { PageShell } from "@/components/PageShell";
+import { PEOPLE_LABEL } from "@/lib/brand";
 import styles from "./admin-home.module.css";
 
 function Icon({ d }: { d: string }) {
@@ -23,7 +24,7 @@ const ADMIN_TILES = [
   { href: "/admin/onboarding", title: "Онбординг", desc: "Планы и задачи", icon: "M5 12l4 4 10-10|M4 20h16" },
   { href: "/admin/jobs", title: "Вакансии", desc: "Вакансии и рекомендации", icon: "M4 8h16v11H4zM9 8V5h6v3|M4 13h16" },
   { href: "/admin/org", title: "Оргструктура", desc: "Файл оргструктуры", icon: "M12 4v5M5 20v-5h14v5M12 9v6M3 20h4M17 20h4M10 4h4" },
-  { href: "/admin/users", title: "Сотрудники", desc: "Аккаунты и список", icon: "M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1|M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7|M20 19v-1a3 3 0 0 0-2-2.8M16 4.3a3.5 3.5 0 0 1 0 6.4" },
+  { href: "/admin/users", title: PEOPLE_LABEL, desc: "Аккаунты и список", icon: "M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1|M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7|M20 19v-1a3 3 0 0 0-2-2.8M16 4.3a3.5 3.5 0 0 1 0 6.4" },
   { href: "/admin/calendar", title: "Календарь", desc: "Отпуска, подтверждение, остатки", icon: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z|M4 10h16M8 3v4M16 3v4" },
   { href: "/admin/courses", title: "Обучение", desc: "Курсы, уроки и доступ", icon: "M3 8l9-4 9 4-9 4-9-4Z|M7 10.5V15c0 1 2.2 2.5 5 2.5s5-1.5 5-2.5v-4.5" },
   { href: "/admin/tests", title: "Тесты", desc: "Отдельные тесты и проверка знаний", icon: "M9 11l2 2 4-4|M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" },

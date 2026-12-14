@@ -5,24 +5,17 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Logo } from "./Logo";
 import buttonStyles from "./Button.module.css";
+import { MAIN_LINKS, type NavLink } from "@/lib/navLinks";
+import { PEOPLE_LABEL } from "@/lib/brand";
 import styles from "./Nav.module.css";
 
-type NavLink = { href: string; label: string };
-
-// Основные разделы: всегда на виду
-const PRIMARY_LINKS: NavLink[] = [
-  { href: "/", label: "Главная" },
-  { href: "/learning", label: "Обучение" },
-  { href: "/requests", label: "Заявки и календарь" },
-  { href: "/knowledge-base", label: "База знаний" },
-];
+// Основные разделы: всегда на виду (тот же набор в подвале)
+const PRIMARY_LINKS: NavLink[] = MAIN_LINKS;
 
 // Остальное прячем в «Ещё», чтобы шапка не разрасталась
 const MORE_LINKS: NavLink[] = [
-  { href: "/surveys", label: "Опросы" },
   { href: "/onboarding", label: "Онбординг" },
   { href: "/jobs", label: "Вакансии" },
-  { href: "/org", label: "Оргструктура" },
   { href: "/profile", label: "Профиль" },
 ];
 
@@ -31,7 +24,7 @@ const ADMIN_GROUPS: { title: string; links: NavLink[] }[] = [
   {
     title: "Люди и контент",
     links: [
-      { href: "/admin/users", label: "Сотрудники" },
+      { href: "/admin/users", label: PEOPLE_LABEL },
       { href: "/admin/org", label: "Оргструктура" },
       { href: "/admin/content", label: "Контент" },
       { href: "/admin/jobs", label: "Вакансии" },

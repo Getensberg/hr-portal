@@ -6,12 +6,9 @@ import {
   useGetContentQuery,
   useGetMyRequestsQuery,
   useGetLearningQuery,
-  useGetMyVacationsQuery,
-  useGetHolidaysQuery,
   useGetActiveSurveysQuery,
   type SurveyItem,
 } from "@/store/api";
-import { VACATION_LIMITS, daysInYearExcludingHolidays, todayKey } from "@/lib/vacation";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { Modal } from "@/components/Modal";
 import { useIsMobile } from "@/lib/useIsMobile";
@@ -55,11 +52,10 @@ function IconDoc() {
     </svg>
   );
 }
-function IconCalendar() {
+function IconPoll() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="16" rx="3" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
     </svg>
   );
 }
@@ -119,8 +115,6 @@ export default function HomePage() {
   const { data: news } = useGetContentQuery({ types: ["NEWS_POST", "KNOWLEDGE_ARTICLE"], limit: 6 }, { skip });
   const { data: requests } = useGetMyRequestsQuery(undefined, { skip });
   const { data: learning } = useGetLearningQuery(undefined, { skip });
-  const { data: vacations } = useGetMyVacationsQuery(undefined, { skip });
-  const { data: holidays } = useGetHolidaysQuery(undefined, { skip });
   const { data: surveys } = useGetActiveSurveysQuery(undefined, { skip });
 
   // Вкладки блока слева: новости, документы, галерея. Документы и альбомы грузим, только когда вкладку открыли
@@ -154,27 +148,8 @@ export default function HomePage() {
   // Быстрые действия в синем блоке
   const activeRequests = (requests ?? []).filter((r) => r.status !== "DONE").length;
 
-  const year = new Date().getFullYear();
-  const holidaySet = new Set((holidays ?? []).map((h) => h.date.slice(0, 10)));
-  const usedVacation = (vacations ?? [])
-    .filter((e) => e.type === "VACATION")
-    .reduce((sum, e) => sum + daysInYearExcludingHolidays(new Date(e.startDate), new Date(e.endDate), year, holidaySet), 0);
-  const vacationLeft = Math.max(VACATION_LIMITS.VACATION - usedVacation, 0);
-
-  // Ближайший отпуск: сегодняшний или первый из будущих
-  const today0 = todayKey();
-  const nextVacation = (vacations ?? [])
-    .filter((e) => e.type === "VACATION" && e.endDate.slice(0, 10) >= today0)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
-  const daysToVacation = nextVacation
-    ? Math.round((Date.parse(nextVacation.startDate.slice(0, 10)) - Date.parse(today0)) / 86400000)
-    : null;
-  const vacationSub =
-    daysToVacation === null
-      ? `${vacationLeft} ${plural(vacationLeft, "день", "дня", "дней")} осталось`
-      : daysToVacation <= 0
-        ? "Сейчас в отпуске"
-        : `Через ${daysToVacation} ${plural(daysToVacation, "день", "дня", "дней")} · осталось ${vacationLeft}`;
+  // Опросы, которые сотрудник ещё не прошёл
+  const pendingSurveys = (surveys ?? []).filter((x) => !x.completed).length;
 
   // Документы по папкам (категориям); «Без категории» в конце
   const folderMap: Record<string, typeof docs> = {};
@@ -236,11 +211,16 @@ export default function HomePage() {
               <span className={styles.actionSub}>{activeRequests > 0 ? `${activeRequests} в работе` : "Справки, техника, доступы"}</span>
             </span>
           </Link>
-          <Link href="/requests?view=calendar" className={styles.action}>
-            <span className={`${styles.actionIcon} ${styles.tintMint}`}><IconCalendar /></span>
+          <Link href="/surveys" className={styles.action}>
+            <span className={`${styles.actionIcon} ${styles.tintSky}`}>
+              <IconPoll />
+              {pendingSurveys > 0 && <span className={styles.actionBadge}>{pendingSurveys}</span>}
+            </span>
             <span className={styles.actionText}>
-              <span className={styles.actionTitle}>Отпуск</span>
-              <span className={styles.actionSub}>{vacationSub}</span>
+              <span className={styles.actionTitle}>Опросы</span>
+              <span className={styles.actionSub}>
+                {pendingSurveys > 0 ? `Нужно пройти: ${pendingSurveys}` : "Всё пройдено"}
+              </span>
             </span>
           </Link>
           <Link href="/learning" className={styles.action}>

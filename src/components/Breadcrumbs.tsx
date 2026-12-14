@@ -8,6 +8,7 @@ import {
   useGetLearningCourseQuery,
   useGetLearningTestQuery,
 } from "@/store/api";
+import { PEOPLE_LABEL } from "@/lib/brand";
 import styles from "./Breadcrumbs.module.css";
 
 const LABELS: Record<string, string> = {
@@ -23,7 +24,7 @@ const LABELS: Record<string, string> = {
   profile: "Профиль",
   documents: "Документы",
   gallery: "Галерея",
-  users: "Сотрудники",
+  users: PEOPLE_LABEL,
   calendar: "Календарь",
   settings: "Настройки",
   manager: "Моя команда",

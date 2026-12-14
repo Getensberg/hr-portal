@@ -9,6 +9,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { Select } from "@/components/Select";
 import { Button } from "@/components/Button";
 import { DepartmentInput } from "@/components/DepartmentInput";
+import { PEOPLE_LABEL } from "@/lib/brand";
 import styles from "./users-admin.module.css";
 
 const ROLE_OPTIONS = [
@@ -132,7 +133,7 @@ export default function AdminUsersPage() {
   );
 
   return (
-    <PageShell title="Сотрудники" wide>
+    <PageShell title={PEOPLE_LABEL} wide>
       <form onSubmit={handleSubmit} className={styles.panel}>
         <h2 className={styles.panelTitle}>{editingId ? "Редактирование сотрудника" : "Новый сотрудник"}</h2>
         <div className={styles.fields}>

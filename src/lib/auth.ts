@@ -1,6 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { clientIp, hit, isBlocked, reset } from "@/lib/rateLimit";
 
@@ -11,17 +12,22 @@ const LOGIN_FAIL_LIMIT = 5; // неудачных попыток на один e
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_IP_LIMIT = 30; // попыток входа с одного IP
 
-// Роль берём из базы (с короткой памятью), чтобы удалённый или понижённый сотрудник терял доступ сразу, а не через недели
-const roleCache = new Map<string, { role: string | null; at: number }>();
-const ROLE_TTL_MS = 30_000;
+// Отпечаток пароля: при смене пароля меняется, и старые сессии перестают работать (выход на всех устройствах)
+const passwordMark = (hash: string) => createHash("sha256").update(hash).digest("hex").slice(0, 16);
 
-async function currentRole(id: string): Promise<string | null> {
-  const cached = roleCache.get(id);
-  if (cached && Date.now() - cached.at < ROLE_TTL_MS) return cached.role;
-  const u = await prisma.user.findUnique({ where: { id }, select: { role: true } });
-  if (roleCache.size > 2000) roleCache.clear();
-  roleCache.set(id, { role: u?.role ?? null, at: Date.now() });
-  return u?.role ?? null;
+// Роль и отпечаток пароля берём из базы (с короткой памятью), чтобы удалённый, понижённый или сменивший пароль сотрудник терял старый доступ сразу, а не через недели
+type UserState = { role: string; pv: string } | null;
+const stateCache = new Map<string, { state: UserState; at: number }>();
+const STATE_TTL_MS = 30_000;
+
+async function currentState(id: string): Promise<UserState> {
+  const cached = stateCache.get(id);
+  if (cached && Date.now() - cached.at < STATE_TTL_MS) return cached.state;
+  const u = await prisma.user.findUnique({ where: { id }, select: { role: true, passwordHash: true } });
+  const state = u ? { role: u.role as string, pv: passwordMark(u.passwordHash) } : null;
+  if (stateCache.size > 2000) stateCache.clear();
+  stateCache.set(id, { state, at: Date.now() });
+  return state;
 }
 
 export const authOptions: NextAuthOptions = {
@@ -54,7 +60,7 @@ export const authOptions: NextAuthOptions = {
         }
 
         reset(emailKey);
-        return { id: user.id, email: user.email, name: user.fullName, role: user.role };
+        return { id: user.id, email: user.email, name: user.fullName, role: user.role, pv: passwordMark(user.passwordHash) };
       },
     }),
   ],
@@ -63,14 +69,18 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.role = (user as any).role;
         token.id = (user as any).id;
+        token.pv = (user as any).pv;
         return token;
       }
       const id = token.id as string | undefined;
       if (!id) throw new Error("Нет пользователя в сессии");
-      const role = await currentRole(id);
+      const state = await currentState(id);
       // Сотрудника удалили: бросаем ошибку, NextAuth в этом случае считает сессию недействительной
-      if (!role) throw new Error("Пользователь удалён");
-      token.role = role;
+      if (!state) throw new Error("Пользователь удалён");
+      // Пароль сменили после входа: эта сессия устарела. У сессий, выданных до этого обновления, отпечатка нет, их принимаем и запоминаем
+      if (token.pv && token.pv !== state.pv) throw new Error("Пароль изменён");
+      token.pv = state.pv;
+      token.role = state.role;
       return token;
     },
     async session({ session, token }) {
