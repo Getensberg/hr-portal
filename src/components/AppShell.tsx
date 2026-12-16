@@ -7,6 +7,7 @@ import { useGetMyRequestsQuery, useGetActiveSurveysQuery, useGetLearningQuery } 
 import { PEOPLE_LABEL } from "@/lib/brand";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { Footer } from "./Footer";
+import { SearchDialog } from "./SearchDialog";
 import styles from "./AppShell.module.css";
 
 // Значки: тонкие линии, цвет берут от текста
@@ -71,6 +72,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [drawer, setDrawer] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const skip = !session;
   const { data: requests } = useGetMyRequestsQuery(undefined, { skip });
   const { data: surveys } = useGetActiveSurveysQuery(undefined, { skip });
@@ -79,7 +81,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { setDrawer(false); }, [pathname]);
   useEffect(() => { if (pathname.startsWith("/admin")) setAdminOpen(true); }, [pathname]);
   useEffect(() => {
-    function onKey(e: KeyboardEvent) { if (e.key === "Escape") setDrawer(false); }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setDrawer(false);
+      // Ctrl+K (или Cmd+K на Mac) открывает поиск
+      if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K" || e.key === "л" || e.key === "Л")) {
+        e.preventDefault();
+        setDrawer(false);
+        setSearchOpen(true);
+      }
+    }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
@@ -154,10 +164,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <div className={styles.block}>
-        <button type="button" className={styles.search} disabled title="Поиск скоро появится">
+        <button type="button" className={styles.search} onClick={() => { setDrawer(false); setSearchOpen(true); }}>
           <Icon d={IC.search} size={17} />
           <span>Поиск по порталу</span>
-          <span className={styles.kbd}>скоро</span>
+          <span className={styles.kbd}>Ctrl K</span>
         </button>
       </div>
 
@@ -227,6 +237,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
           <Link href="/" className={styles.brand}><span className={styles.brandMark}>M</span>Magssory</Link>
           <span className={styles.spacer} />
+          <button type="button" className={styles.iconBtn} aria-label="Поиск" onClick={() => setSearchOpen(true)}>
+            <Icon d={IC.search} size={18} />
+          </button>
           <Link href="/profile" className={styles.avatar} aria-label="Профиль">{initials(session.user.name)}</Link>
         </header>
 
@@ -234,6 +247,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className={styles.page}>{children}</div>
         <Footer />
       </div>
+
+      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} isAdmin={role === "HR_ADMIN"} />
 
       <nav className={styles.bottom} aria-label="Быстрые разделы">
         {bottom.map((l) => (

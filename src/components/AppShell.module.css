@@ -38,7 +38,8 @@
   display: flex; align-items: center; gap: 10px; padding: 0 10px 0 12px;
   font-family: inherit; font-size: 14px; color: var(--color-text-tertiary); text-align: left;
 }
-.search:disabled { cursor: default; }
+.search { cursor: pointer; }
+.search:hover { background: var(--color-white); color: var(--color-text-secondary); }
 .search > span:nth-child(2) { flex: 1; }
 .kbd { font-family: var(--font-mono); font-size: 11px; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--color-border); }
 
