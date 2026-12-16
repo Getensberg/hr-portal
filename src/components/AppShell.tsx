@@ -118,20 +118,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/surveys", label: "Опросы", icon: "surveys", count: surveysLeft },
     { href: "/learning", label: "Обучение", icon: "learning", count: learnLeft, hint: learnHint },
     { href: "/knowledge-base", label: "База знаний", icon: "kb" },
-    { href: "/org", label: "Оргструктура", icon: "org" },
+    { href: "/profile", label: "Профиль", icon: "profile" },
   ];
   const more: NavLink[] = [
     ...(role === "MANAGER" ? [{ href: "/manager", label: "Моя команда", icon: "team" as const }] : []),
     { href: "/onboarding", label: "Онбординг", icon: "onboarding" },
     { href: "/jobs", label: "Вакансии", icon: "jobs" },
-    { href: "/profile", label: "Профиль", icon: "profile" },
+    { href: "/org", label: "Оргструктура", icon: "org" },
   ];
   const bottom: NavLink[] = [
     { href: "/requests", label: "Заявки", icon: "requests", count: pending + inWork },
     { href: "/surveys", label: "Опросы", icon: "surveys", count: surveysLeft },
     { href: "/learning", label: "Обучение", icon: "learning", count: learnLeft },
     { href: "/knowledge-base", label: "База", icon: "kb" },
-    { href: "/org", label: "Люди", icon: "org" },
+    { href: "/profile", label: "Профиль", icon: "profile" },
   ];
 
   const isActive = (href: string) => (href === "/" || href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));

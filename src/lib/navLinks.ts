@@ -6,5 +6,5 @@ export const MAIN_LINKS: NavLink[] = [
   { href: "/surveys", label: "Опросы" },
   { href: "/learning", label: "Обучение" },
   { href: "/knowledge-base", label: "База знаний" },
-  { href: "/org", label: "Оргструктура" },
+  { href: "/profile", label: "Профиль" },
 ];
