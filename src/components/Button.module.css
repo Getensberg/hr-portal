@@ -1,10 +1,11 @@
 .btn {
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 16px;
-  height: 46px;
-  padding: 0 40px;
-  border-radius: var(--radius-pill);
+  font-size: 15px;
+  height: 42px;
+  padding: 0 20px;
+  gap: 8px;
+  border-radius: var(--radius-control);
   border: 1px solid transparent;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -16,32 +17,33 @@
 }
 .primary {
   background: var(--color-accent); color: var(--color-white);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
 }
 .primary:disabled {
-  background: #C9C7F2; cursor: not-allowed;
+  background: #A9B2C6; cursor: not-allowed;
 }
 
 .secondary {
-  background: var(--color-accent-soft); color: var(--color-accent); border-color: transparent;
+  background: var(--color-white); color: var(--color-text-primary); border-color: transparent; box-shadow: var(--shadow-active);
 }
 .secondary:hover:not(:disabled) {
-  background: #DEDBFF;
+  background: var(--color-bg-alt);
 }
 .secondary:disabled {
-  color: #A9A6D8; cursor: not-allowed;
+  color: var(--color-text-muted); cursor: not-allowed;
 }
 
 .danger { background: var(--color-white); color: var(--color-danger); border-color: var(--color-danger); }
 .danger:hover:not(:disabled) { background: var(--color-danger); color: var(--color-white); }
 
 /* Фирменная кнопка */
-.accent { background: var(--color-accent); color: var(--color-white); }
+.accent { background: var(--color-accent); color: var(--color-white); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
 .accent:hover:not(:disabled) { background: var(--color-accent-hover); }
 .accent:disabled {
-  background: #C9C7F2; cursor: not-allowed;
+  background: #A9B2C6; cursor: not-allowed;
 }
 
 /* Белая кнопка для цветных блоков */
@@ -50,11 +52,12 @@
 
 .small {
   height: 34px;
-  padding: 0 16px;
-  font-size: 14px;
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: 10px;
 }
 
 @media (max-width: 640px) {
-  .btn { padding: 0 28px; }
+  .btn { padding: 0 18px; }
   .small { padding: 0 14px; }
 }

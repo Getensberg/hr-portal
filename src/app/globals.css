@@ -1,26 +1,26 @@
 :root {
   /* Базовые цвета из UI-кита */
-  --color-text-primary: #000209;
-  --color-text-secondary: #37393F;
-  --color-text-tertiary: #63656E;
-  --color-text-muted: #999A9D;
-  --color-bg-page: #F7F9FC;
-  --color-bg-card: #EDEEF2;
-  --color-bg-alt: #F9FAFD;
+  --color-text-primary: #12141A;
+  --color-text-secondary: #3A4256;
+  --color-text-tertiary: #5A6378;
+  --color-text-muted: #8B93A7;
+  --color-bg-page: #EEF1F8;
+  --color-bg-card: #F2F4FA;
+  --color-bg-alt: #F6F8FC;
   --color-white: #FFFFFF;
   --color-danger: #FF3860;
   --color-success: #18CB00;
-  --color-primary-hover: #26282E;
+  --color-primary-hover: #2B3A5C;
 
   /* Фирменный акцент */
-  --color-accent: #4F46E5;
-  --color-accent-hover: #4338CA;
-  --color-accent-soft: #ECEBFF;
-  --color-border: #EDEEF2;
+  --color-accent: #1E2A44;
+  --color-accent-hover: #2B3A5C;
+  --color-accent-soft: #E3E8F4;
+  --color-border: #DCE2EF;
 
   /* Пастельные оттенки для категорий и иконок: фон / текст */
-  --tint-lilac-bg: #E6E4FF;
-  --tint-lilac-fg: #4F46E5;
+  --tint-lilac-bg: #ECE7FB;
+  --tint-lilac-fg: #5B3FC4;
   --tint-mint-bg: #DAF0E4;
   --tint-mint-fg: #1B6F46;
   --tint-peach-bg: #FFE5D3;
@@ -35,17 +35,33 @@
   --tint-rose-line: #F6C5D0;
   --tint-mint-line: #BFE6B5;
   --tint-sand-line: #EBD9A0;
-  --color-border-strong: #DADCE5;
+  --color-border-strong: #CBD3E4;
 
   --radius-pill: 40px;
   --radius-lg: 24px;
   --radius-md: 16px;
   --radius-sm: 10px;
 
-  --shadow-card: 0 1px 2px rgba(0, 2, 9, 0.04);
-  --shadow-pop: 0 12px 32px rgba(0, 2, 9, 0.12);
+  --shadow-card: inset 0 1px 0 #FFFFFF, inset 0 -22px 40px -28px rgba(40, 56, 110, 0.18);
+  --shadow-pop: 0 16px 40px -12px rgba(30, 44, 100, 0.28);
+  --shadow-inset: inset 0 1px 3px rgba(40, 56, 110, 0.14);
+  --shadow-active: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgba(150, 165, 205, 0.45), 0 2px 6px -2px rgba(40, 56, 110, 0.18);
+  --radius-control: 12px;
 
-  --font-sans: "Montserrat", "Segoe UI", Arial, sans-serif;
+  /* Стекло: карточки и панели поверх мягкого фона */
+  --glass-card: rgba(255, 255, 255, 0.68);
+  --glass-side: rgba(255, 255, 255, 0.55);
+  --glass-drawer: rgba(246, 248, 253, 0.96);
+  --glass-input: rgba(255, 255, 255, 0.85);
+  --glass-hover: rgba(255, 255, 255, 0.6);
+
+  /* Цвета статусов заявок */
+  --status-pending: #D99410;
+  --status-work: #3D6FD9;
+  --status-done: #1E9E5E;
+
+  --font-sans: var(--font-inter), "Segoe UI", Arial, sans-serif;
+  --font-mono: var(--font-jb), ui-monospace, Consolas, monospace;
 }
 
 * {
@@ -57,7 +73,13 @@ html {
 }
 
 body {
-  background: var(--color-bg-page);
+  background:
+    radial-gradient(circle at 12% 0%, #C9D6FF 0, rgba(201, 214, 255, 0) 38%),
+    radial-gradient(circle at 92% 22%, #CFEAF2 0, rgba(207, 234, 242, 0) 42%),
+    radial-gradient(circle at 55% 100%, #E3D8F6 0, rgba(227, 216, 246, 0) 48%),
+    var(--color-bg-page);
+  background-attachment: fixed;
+  min-height: 100vh;
   color: var(--color-text-secondary);
   font-family: var(--font-sans);
   margin: 0;
@@ -97,19 +119,20 @@ img {
 .input, .textarea, select.input {
   font-family: var(--font-sans);
   font-size: 16px;
-  border: 1px solid #E1DFFA;
-  background: #F6F5FF;
+  border: 1px solid var(--color-border);
+  background: var(--glass-input);
+  box-shadow: var(--shadow-inset);
   color: var(--color-text-primary);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 .input {
-  height: 48px;
-  padding: 0 20px;
-  border-radius: var(--radius-pill);
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
 }
 .textarea {
-  padding: 12px 20px;
-  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
   width: 100%;
   resize: vertical;
 }

@@ -1,8 +1,9 @@
 .breadcrumbs {
-  max-width: 1360px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 16px 32px 0;
-  font-size: 14px;
+  padding: 20px 40px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 .breadcrumbs a { color: var(--color-text-tertiary); text-decoration: none; }
