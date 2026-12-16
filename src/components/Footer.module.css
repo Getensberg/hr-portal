@@ -3,8 +3,8 @@
   margin: 40px 40px 24px;
   padding: 40px 48px 28px;
   border-radius: 22px;
-  background: linear-gradient(180deg, #1A1D26 0%, #12141A 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -40px 60px -40px rgba(0, 0, 0, 0.6);
+  background: #000209;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   color: #E8EAF0;
   flex-shrink: 0;
 }
@@ -18,16 +18,16 @@
 
 .col { display: flex; flex-direction: column; gap: 10px; }
 .colTitle { font-size: 16px; font-weight: 500; color: #FFFFFF; margin-bottom: 4px; }
-.link { font-size: 14px; color: #B9BFCD; text-decoration: none; width: fit-content; }
+.link { font-size: 14px; color: #D6DAE3; text-decoration: none; width: fit-content; }
 .link:hover { color: #FFFFFF; }
 
 .bottom {
-  margin-top: 32px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 32px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
 }
-.legal { font-size: 13px; color: #9AA1B2; text-decoration: underline; text-underline-offset: 3px; }
+.legal { font-size: 13px; color: #A9AFBD; text-decoration: underline; text-underline-offset: 3px; }
 .legal:hover { color: #FFFFFF; }
-.copy { font-family: var(--font-mono); font-size: 12px; color: #8A91A3; }
+.copy { font-family: var(--font-mono); font-size: 12px; color: #A9AFBD; }
 
 @media (max-width: 1100px) {
   .inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
