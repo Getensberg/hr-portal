@@ -33,6 +33,8 @@
   text-decoration: none; color: var(--color-text-primary);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
+/* Содержимое плиток по центру */
+.tile { align-items: center; text-align: center; }
 .tile:hover { transform: translateY(-1px); box-shadow: var(--shadow-card), 0 10px 24px -16px rgba(30, 44, 100, 0.35); }
 .tileTop { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--color-text-secondary); }
 .tileIcon { width: 32px; height: 32px; border-radius: 9px; background: var(--color-white); box-shadow: var(--shadow-inset); display: inline-flex; align-items: center; justify-content: center; color: var(--color-text-primary); }
@@ -138,7 +140,7 @@
   .headCta { display: none; }
   .tiles { gap: 10px; }
   .tile { padding: 14px 12px; gap: 8px; border-radius: 14px; }
-  .tileTop { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 13px; }
+  .tileTop { flex-direction: column; align-items: center; gap: 8px; font-size: 13px; }
   .tileNum { font-size: 26px; order: -1; }
   .tileSub { display: none; }
   .newsCard { flex-basis: 100%; }
