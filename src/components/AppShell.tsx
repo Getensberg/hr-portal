@@ -187,9 +187,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className={styles.block}>
         <span className={styles.label}>Мои заявки</span>
-        <Link href="/requests" className={styles.status}><span className={styles.dot} style={{ background: "var(--status-pending)" }} />На рассмотрении<span className={styles.statusN}>{pending}</span></Link>
-        <Link href="/requests" className={styles.status}><span className={styles.dot} style={{ background: "var(--status-work)" }} />В работе<span className={styles.statusN}>{inWork}</span></Link>
-        <Link href="/requests" className={styles.status}><span className={styles.dot} style={{ background: "var(--status-done)" }} />Готово<span className={styles.statusN}>{done}</span></Link>
+        <Link href="/requests?status=PENDING" className={styles.status}><span className={styles.dot} style={{ background: "var(--status-pending)" }} />На рассмотрении<span className={styles.statusN}>{pending}</span></Link>
+        <Link href="/requests?status=IN_PROGRESS" className={styles.status}><span className={styles.dot} style={{ background: "var(--status-work)" }} />В работе<span className={styles.statusN}>{inWork}</span></Link>
+        <Link href="/requests?status=DONE" className={styles.status}><span className={styles.dot} style={{ background: "var(--status-done)" }} />Готово<span className={styles.statusN}>{done}</span></Link>
       </div>
 
       <div className={styles.user}>

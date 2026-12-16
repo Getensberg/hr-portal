@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useGetMyRequestsQuery, useDeleteRequestMutation, useArchiveRequestMutation } from "@/store/api";
 import { Button } from "@/components/Button";
 import { getErrorMessage } from "@/lib/errors";
@@ -18,7 +19,11 @@ const TYPE_OPTIONS = [{ value: ALL, label: "Все типы" }, ...Object.entrie
 
 export function RequestsList({ archive = false }: { archive?: boolean }) {
   const { data: requests, isLoading } = useGetMyRequestsQuery();
-  const [status, setStatus] = useState(ALL);
+  // Статус можно передать ссылкой: /requests?status=IN_PROGRESS (так работает блок «Мои заявки» в меню)
+  const statusParam = useSearchParams().get("status");
+  const fromUrl = statusParam && statusParam in REQUEST_STATUS_LABELS ? statusParam : ALL;
+  const [status, setStatus] = useState(fromUrl);
+  useEffect(() => { setStatus(fromUrl); }, [fromUrl]);
   const [type, setType] = useState(ALL);
   const [year, setYear] = useState(ALL);
   const [deleteRequest] = useDeleteRequestMutation();
