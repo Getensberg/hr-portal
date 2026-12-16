@@ -166,19 +166,19 @@ export default function HomePage() {
       <div className={styles.tiles}>
         <Link href="/requests" className={styles.tile}>
           <span className={styles.tileTop}><span className={styles.tileIcon}><IconDoc /></span><span className={styles.tileName}>Заявки</span></span>
-          <span className={styles.tileNum}>{String(activeRequests).padStart(2, "0")}</span>
+          <span className={styles.tileNum}>{activeRequests}</span>
           <span className={styles.tileSub}>
             {activeRequests > 0 ? (<><span style={{ color: "var(--status-pending)" }}>{reqPending} на рассмотрении</span> · {reqWork} в работе</>) : "справки, техника, доступы"}
           </span>
         </Link>
         <Link href="/surveys" className={styles.tile}>
           <span className={styles.tileTop}><span className={styles.tileIcon}><IconChart /></span><span className={styles.tileName}>Опросы</span></span>
-          <span className={styles.tileNum}>{String(pendingSurveys).padStart(2, "0")}</span>
+          <span className={styles.tileNum}>{pendingSurveys}</span>
           <span className={styles.tileSub}>{pendingSurveys > 0 ? <span style={{ color: "#D64C86" }}>ждут ответа</span> : "всё пройдено"}</span>
         </Link>
         <Link href="/learning" className={styles.tile}>
           <span className={styles.tileTop}><span className={styles.tileIcon}><IconBook /></span><span className={styles.tileName}>Обучение</span></span>
-          <span className={styles.tileNum}>{String(inProgress).padStart(2, "0")}</span>
+          <span className={styles.tileNum}>{inProgress}</span>
           <span className={styles.tileSub}>{inProgress > 0 ? <span style={{ color: "var(--status-work)" }}>{plural(inProgress, "курс", "курса", "курсов")} в процессе</span> : "курсы и тесты"}</span>
         </Link>
       </div>
