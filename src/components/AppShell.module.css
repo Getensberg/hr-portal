@@ -16,7 +16,8 @@
   scrollbar-width: thin;
 }
 .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.page { flex: 1; }
+/* Контент занимает минимум высоту экрана: подвал всегда ниже первого экрана, даже если на странице мало содержимого */
+.page { flex: 1; min-height: calc(100vh - 48px); min-height: calc(100dvh - 48px); }
 
 .brandRow { display: flex; align-items: center; gap: 10px; padding: 20px 20px 16px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--color-text-primary); text-decoration: none; }
@@ -103,6 +104,7 @@
     border-bottom: 1px solid var(--color-border);
   }
   .content { padding-bottom: 96px; }
+  .page { min-height: calc(100vh - 110px); min-height: calc(100dvh - 110px); }
   .mobileSearch { display: block; position: sticky; top: 63px; z-index: 39; padding: 10px 16px; background: var(--glass-side); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); }
 
   .bottom {
