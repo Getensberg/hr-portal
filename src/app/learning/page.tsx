@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useGetLearningQuery } from "@/store/api";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/Button";
@@ -8,6 +9,7 @@ import { Select } from "@/components/Select";
 import { ProgressBar } from "@/components/ProgressBar";
 import { StatusPill, testStatusKey, type StatusKey } from "@/components/LearningStatus";
 import styles from "./learning.module.css";
+import tabStyles from "@/app/requests/requests.module.css";
 
 const PAGE_SIZE = 4;
 
@@ -42,7 +44,8 @@ function groupOf(status: StatusKey): Group {
   return "started";
 }
 
-export default function LearningPage() {
+function LearningContent() {
+  const view = useSearchParams().get("view") === "stats" ? "stats" : "catalog";
   const { data, isLoading } = useGetLearningQuery(undefined, { refetchOnMountOrArgChange: true });
   const [kind, setKind] = useState<"all" | "course" | "test">("all");
   const [group, setGroup] = useState("");
@@ -126,9 +129,19 @@ export default function LearningPage() {
 
   return (
     <PageShell title="Обучение">
+      {/* Каталог и статистика — переключатель, как в заявках */}
+      <div className={tabStyles.tabs} role="tablist">
+        <Link href="/learning" role="tab" aria-selected={view === "catalog"} className={`${tabStyles.tab} ${view === "catalog" ? tabStyles.tabActive : ""}`} scroll={false}>
+          Каталог
+        </Link>
+        <Link href="/learning?view=stats" role="tab" aria-selected={view === "stats"} className={`${tabStyles.tab} ${view === "stats" ? tabStyles.tabActive : ""}`} scroll={false}>
+          Статистика
+        </Link>
+      </div>
+
+      {view === "stats" && (
       <section className={styles.myStats}>
-        <h2 className={`${styles.sectionTitle} text-h2`}>Моя статистика</h2>
-        <div className={styles.myStatsCard}>
+        <div className={`${styles.myStatsCard} ${styles.statsFull}`}>
           <div className={styles.statCol}>
             <div className={styles.statHead}>
               <span className={styles.statName}>Курсы</span>
@@ -157,14 +170,24 @@ export default function LearningPage() {
               <span className={`${styles.pill} ${styles.pillSand}`}>На проверке: {testReview}</span>
             </div>
           </div>
-          <div className={styles.pillsMobile}>
-            <span className={`${styles.pill} ${styles.pillLilac}`}>В процессе: {inProgress.length}</span>
-            <span className={`${styles.pill} ${styles.pillMint}`}>Пройдено: {coursesDone + testPassed}</span>
-          </div>
         </div>
-      </section>
 
-      <h2 className={`${styles.sectionTitle} text-h2`}>Каталог</h2>
+        {inProgress.length > 0 && (
+          <div className={styles.inProgress}>
+            <h2 className={styles.inProgressTitle}>Сейчас прохожу</h2>
+            {inProgress.map((i) => (
+              <Link key={i.key} href={i.href} className={styles.inProgressRow}>
+                <span className={styles.inProgressHead}><span>{i.title}</span><span className={styles.inProgressPct}>{i.percent ?? 0}%</span></span>
+                <ProgressBar percent={i.percent ?? 0} />
+                <span className={styles.inProgressMeta}>{i.meta}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+      )}
+
+      {view === "catalog" && (<>
       <div className={styles.filters}>
         <input className={`input ${styles.search}`} aria-label="Поиск" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Поиск по названию и описанию" />
         <Select className={styles.select} size="sm" value={category} onChange={setCategory} ariaLabel="Направление" options={[{ value: "", label: "Все направления" }, ...categories.map((c) => ({ value: c, label: c }))]} />
@@ -213,7 +236,15 @@ export default function LearningPage() {
           {items.length === 0 ? "Пока нет доступных курсов и тестов" : "По выбранным фильтрам ничего не найдено"}
         </p>
       )}
-
+      </>)}
     </PageShell>
+  );
+}
+
+export default function LearningPage() {
+  return (
+    <Suspense fallback={null}>
+      <LearningContent />
+    </Suspense>
   );
 }

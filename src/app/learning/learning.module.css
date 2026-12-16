@@ -73,3 +73,22 @@
   .statCol > :nth-child(3) { order: 2; }
   .pillsMobile { display: flex; gap: 8px; width: 100%; }
 }
+
+/* Вкладка «Статистика»: на телефоне показываем всё подробно, столбиком */
+.statsFull { margin-top: 4px; }
+@media (max-width: 640px) {
+  .statsFull { flex-direction: column; flex-wrap: nowrap; gap: 18px; padding: 18px; }
+  .statsFull .statCol { flex: 1 1 auto; gap: 10px; }
+  .statsFull .statPercent, .statsFull .statCol .pills { display: flex; }
+  .statsFull .statCol > :nth-child(3) { order: 0; }
+}
+.inProgress {
+  margin-top: 14px; display: flex; flex-direction: column; gap: 14px;
+  background: var(--glass-card); border: 1px solid var(--color-border); border-radius: 18px;
+  padding: 20px 24px; box-shadow: var(--shadow-card);
+}
+.inProgressTitle { margin: 0; font-size: 15px; font-weight: 500; color: var(--color-text-secondary); }
+.inProgressRow { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--color-text-primary); }
+.inProgressHead { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500; }
+.inProgressPct, .inProgressMeta { font-family: var(--font-mono); font-size: 12px; color: var(--color-text-tertiary); }
+@media (max-width: 640px) { .inProgress { padding: 16px; } }
