@@ -1,11 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useGetActiveSurveysQuery, useSubmitSurveyMutation } from "@/store/api";
 import type { SurveyItem } from "@/store/api";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/Button";
 import { ProgressBar } from "@/components/ProgressBar";
+import { Select } from "@/components/Select";
 import styles from "./surveys.module.css";
+import cat from "@/app/learning/learning.module.css";
 import { getErrorMessage } from "@/lib/errors";
 import { FormError } from "@/components/FormError";
 
@@ -25,6 +27,14 @@ export default function SurveysPage() {
   const [answers, setAnswers] = useState<Answers>({});
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [kind, setKind] = useState<"all" | "survey" | "box">("all");
+  const [status, setStatus] = useState("");
+  const [search, setSearch] = useState("");
+
+  // Открыли опрос — показываем его с начала страницы
+  useEffect(() => {
+    if (activeId) window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [activeId]);
 
   function setAnswer(surveyId: string, questionId: string, value: string) {
     setAnswers((prev) => ({ ...prev, [surveyId]: { ...prev[surveyId], [questionId]: value } }));
@@ -163,6 +173,15 @@ export default function SurveysPage() {
     );
   }
 
+  const q = search.trim().toLowerCase();
+  const stateOf = (sv: SurveyItem) => (sv.completed ? "done" : answeredCount(sv) > 0 ? "started" : "new");
+  const filtered = list.filter(
+    (sv) =>
+      (kind === "all" || (kind === "box" ? sv.isSuggestionBox : !sv.isSuggestionBox)) &&
+      (!status || stateOf(sv) === status) &&
+      (!q || sv.title.toLowerCase().includes(q))
+  );
+
   return (
     <PageShell title="Опросы">
       {list.length === 0 ? (
@@ -171,71 +190,62 @@ export default function SurveysPage() {
           <div className={styles.emptyTitle}>Сейчас нет активных опросов</div>
           <div className={styles.emptyText}>Когда появится новый опрос, он будет здесь.</div>
         </div>
-      ) : (
-        <div className={styles.layout}>
-          <nav className={styles.side} aria-label="Список опросов">
-            <div className={styles.sideList}>
-              <button
-                type="button"
-                className={`${styles.sideItem} ${styles.sideAll} ${!active ? styles.sideItemActive : ""}`}
-                onClick={() => setActiveId(null)}
-                aria-current={!active ? "true" : undefined}
-              >
-                <span className={styles.sideName}>Все опросы</span>
-                <span className={styles.count}>{list.length}</span>
-              </button>
-              {list.map((sv) => {
-                const isActive = active?.id === sv.id;
-                return (
-                  <button
-                    key={sv.id}
-                    type="button"
-                    className={`${styles.sideItem} ${isActive ? styles.sideItemActive : ""}`}
-                    onClick={() => setActiveId(sv.id)}
-                    aria-current={isActive ? "true" : undefined}
-                  >
-                    <span className={`${styles.dot} ${sv.completed ? styles.dotDone : styles.dotOpen}`}>
-                      {sv.completed ? "✓" : ""}
-                    </span>
-                    <span className={styles.sideName}>{sv.title}</span>
-                    <span className={styles.sideMeta}>
-                      {sv.completed ? "Пройден" : answeredCount(sv) > 0 ? `${answeredCount(sv)}/${sv.questions.length}` : "Новый"}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-          <div className={styles.content}>
-            {active ? (
-              <>
-                <button type="button" className={styles.back} onClick={() => setActiveId(null)}>‹ Все опросы</button>
-                {renderSurvey(active)}
-              </>
-            ) : (
-              <div className={styles.allGrid}>
-                {list.map((sv) => {
-                  const n = answeredCount(sv);
-                  return (
-                    <button key={sv.id} type="button" className={styles.allCard} onClick={() => setActiveId(sv.id)}>
-                      <span className={`${styles.dot} ${sv.completed ? styles.dotDone : styles.dotOpen}`}>
-                        {sv.completed ? "✓" : ""}
-                      </span>
-                      <span className={styles.allTitle}>{sv.title}</span>
-                      <span className={styles.allMeta}>
-                        {sv.questions.length} {plural(sv.questions.length, "вопрос", "вопроса", "вопросов")}
-                        {sv.isAnonymous ? " · анонимно" : ""}
-                      </span>
-                      <span className={`${styles.allStatus} ${sv.completed ? styles.allStatusDone : ""}`}>
-                        {sv.completed ? "Пройден" : n > 0 ? `Отвечено ${n} из ${sv.questions.length}` : "Пройти"}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+      ) : active ? (
+        <div className={styles.opened}>
+          <button type="button" className={styles.backLink} onClick={() => setActiveId(null)}>‹ Все опросы</button>
+          {renderSurvey(active)}
         </div>
+      ) : (
+        <>
+          <div className={cat.filters}>
+            <input className={`input ${cat.search}`} aria-label="Поиск" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Поиск по названию" />
+            <Select
+              className={cat.select}
+              size="sm"
+              value={status}
+              onChange={setStatus}
+              ariaLabel="Статус"
+              options={[
+                { value: "", label: "Любой статус" },
+                { value: "new", label: "Новые" },
+                { value: "started", label: "Начатые" },
+                { value: "done", label: "Пройденные" },
+              ]}
+            />
+          </div>
+          <div className={cat.kindTabs}>
+            {([["all", "Все"], ["survey", "Опросы"], ["box", "Ящик предложений"]] as const).map(([value, label]) => (
+              <Button key={value} size="sm" variant={kind === value ? "primary" : "secondary"} onClick={() => setKind(value)}>
+                {label}
+              </Button>
+            ))}
+          </div>
+
+          <div className={cat.grid}>
+            {filtered.map((sv) => {
+              const n = answeredCount(sv);
+              return (
+                <button key={sv.id} type="button" className={`${cat.card} ${styles.catCard}`} onClick={() => setActiveId(sv.id)}>
+                  <span className={cat.cardTop}>
+                    <span className={cat.kind}>{sv.isSuggestionBox ? "Ящик предложений" : "Опрос"}</span>
+                    {sv.isAnonymous && <span className={cat.category}>анонимно</span>}
+                  </span>
+                  <span className={cat.cardTitle}>{sv.title}</span>
+                  <span className={cat.cardBottom}>
+                    {!sv.completed && n > 0 && <ProgressBar percent={Math.round((n / sv.questions.length) * 100)} />}
+                    <span className={cat.cardFooter}>
+                      <span className={cat.cardMeta}>{sv.questions.length} {plural(sv.questions.length, "вопрос", "вопроса", "вопросов")}</span>
+                      <span className={`${styles.allStatus} ${sv.completed ? styles.allStatusDone : ""}`}>
+                        {sv.completed ? "Пройден" : n > 0 ? `Отвечено ${n} из ${sv.questions.length}` : sv.isSuggestionBox ? "Написать" : "Пройти"}
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {filtered.length === 0 && <p className={cat.empty}>По выбранным фильтрам ничего не найдено</p>}
+        </>
       )}
     </PageShell>
   );
