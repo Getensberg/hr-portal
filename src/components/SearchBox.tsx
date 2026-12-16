@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import styles from "./SearchDialog.module.css";
+import { createPortal } from "react-dom";
+import styles from "./SearchBox.module.css";
 
 type Hit = { id: string; title: string; sub?: string; href: string };
 type Group = { key: string; title: string; items: Hit[] };
@@ -32,23 +33,33 @@ const SECTIONS: (Hit & { words: string; admin?: boolean })[] = [
   { id: "s-adm-surveys", title: "Управление: опросы", href: "/admin/surveys", words: "опросы результаты", admin: true },
 ];
 
-export function SearchDialog({ open, onClose, isAdmin }: { open: boolean; onClose: () => void; isAdmin: boolean }) {
+// Строка поиска с выпадающими результатами (без отдельного окна)
+export function SearchBox({ isAdmin, autoFocus = false, onNavigate, className }: { isAdmin: boolean; autoFocus?: boolean; onNavigate?: () => void; className?: string }) {
   const router = useRouter();
+  const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
+  const [focused, setFocused] = useState(false);
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [cursor, setCursor] = useState(0);
+  const fieldRef = useRef<HTMLLabelElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
+  useEffect(() => { if (autoFocus) inputRef.current?.focus(); }, [autoFocus]);
+
+  // Клик мимо строки и результатов закрывает список
   useEffect(() => {
-    if (open) {
-      setQ("");
-      setGroups([]);
-      setCursor(0);
-      setTimeout(() => inputRef.current?.focus(), 0);
+    function onDown(e: MouseEvent) {
+      const t = e.target as Node;
+      if (rootRef.current?.contains(t) || listRef.current?.contains(t)) return;
+      setFocused(false);
     }
-  }, [open]);
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
 
   // Запрос к серверу с небольшой задержкой, пока человек печатает
   useEffect(() => {
@@ -83,32 +94,60 @@ export function SearchDialog({ open, onClose, isAdmin }: { open: boolean; onClos
   useEffect(() => { setCursor(0); }, [q, groups.length]);
 
   function go(href: string) {
-    onClose();
+    setFocused(false);
+    setQ("");
+    inputRef.current?.blur();
+    onNavigate?.();
     router.push(href);
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Escape") onClose();
+    if (e.key === "Escape") { setFocused(false); inputRef.current?.blur(); }
     else if (e.key === "ArrowDown") { e.preventDefault(); setCursor((c) => Math.min(c + 1, flat.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setCursor((c) => Math.max(c - 1, 0)); }
     else if (e.key === "Enter" && flat[cursor]) { e.preventDefault(); go(flat[cursor].href); }
   }
 
-  if (!open) return null;
-  let idx = -1;
   const term = q.trim();
+  const showList = focused && term.length > 0;
+
+  // Список рисуем поверх страницы (fixed), чтобы его не обрезала боковая панель с прокруткой
+  useEffect(() => {
+    if (!showList) return;
+    function place() {
+      const r = fieldRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const width = Math.min(460, window.innerWidth - 32);
+      setPos({ top: r.bottom + 6, left: Math.max(16, Math.min(r.left, window.innerWidth - width - 16)) });
+    }
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
+  }, [showList]);
+  let idx = -1;
 
   return (
-    <div className={styles.overlay} onMouseDown={onClose}>
-      <div className={styles.dialog} role="dialog" aria-modal="true" aria-label="Поиск по порталу" onMouseDown={(e) => e.stopPropagation()} onKeyDown={onKeyDown}>
-        <div className={styles.field}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-          <input ref={inputRef} className={styles.input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Разделы, новости, документы, курсы, люди…" aria-label="Что найти" />
-          <button type="button" className={styles.esc} onClick={onClose}>Esc</button>
-        </div>
+    <div ref={rootRef} className={`${styles.box} ${className ?? ""}`} onKeyDown={onKeyDown}>
+      <label ref={fieldRef} className={styles.field}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+        <input
+          ref={inputRef}
+          className={styles.input}
+          value={q}
+          onChange={(e) => { setQ(e.target.value); setFocused(true); }}
+          onFocus={() => setFocused(true)}
+          placeholder="Поиск по порталу"
+          aria-label="Поиск по порталу"
+          role="combobox"
+          aria-expanded={showList}
+        />
+        {q && <button type="button" className={styles.clear} aria-label="Очистить" onClick={() => { setQ(""); inputRef.current?.focus(); }}>×</button>}
+      </label>
 
-        <div className={styles.results}>
-          {!term && <p className={styles.hint}>Начните печатать: например «отпуск», «справка» или фамилию коллеги.</p>}
+      {/* Список выносим в body: у боковой панели есть размытие и прокрутка, внутри неё он бы обрезался */}
+      {showList && pos && createPortal(
+        <div ref={listRef} className={styles.dropdown} role="listbox" onKeyDown={onKeyDown} style={{ top: pos.top, left: pos.left }}>
           {term.length === 1 && sections.length === 0 && <p className={styles.hint}>Введите ещё хотя бы одну букву.</p>}
           {error && <p className={styles.error}>{error}</p>}
           {all.map((g) => (
@@ -118,7 +157,7 @@ export function SearchDialog({ open, onClose, isAdmin }: { open: boolean; onClos
                 idx += 1;
                 const i = idx;
                 return (
-                  <button key={`${g.key}-${it.id}`} type="button" className={`${styles.item} ${i === cursor ? styles.itemOn : ""}`} onMouseEnter={() => setCursor(i)} onClick={() => go(it.href)}>
+                  <button key={`${g.key}-${it.id}`} type="button" role="option" aria-selected={i === cursor} className={`${styles.item} ${i === cursor ? styles.itemOn : ""}`} onMouseEnter={() => setCursor(i)} onClick={() => go(it.href)}>
                     <span className={styles.itemTitle}>{it.title}</span>
                     {it.sub && <span className={styles.itemSub}>{it.sub}</span>}
                   </button>
@@ -128,10 +167,9 @@ export function SearchDialog({ open, onClose, isAdmin }: { open: boolean; onClos
           ))}
           {term.length >= 2 && !loading && !error && all.length === 0 && <p className={styles.hint}>Ничего не нашлось по запросу «{term}».</p>}
           {loading && all.length === 0 && <p className={styles.hint}>Ищем…</p>}
-        </div>
-
-        <div className={styles.footer}><span>↑ ↓ выбрать</span><span>Enter открыть</span><span>Esc закрыть</span></div>
-      </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
