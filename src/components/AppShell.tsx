@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
-import { useGetMyRequestsQuery, useGetActiveSurveysQuery } from "@/store/api";
+import { useGetMyRequestsQuery, useGetActiveSurveysQuery, useGetLearningQuery } from "@/store/api";
 import { PEOPLE_LABEL } from "@/lib/brand";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { Footer } from "./Footer";
@@ -36,7 +36,7 @@ const IC = {
   chevron: "M6 9l6 6 6-6",
 };
 
-type NavLink = { href: string; label: string; icon: keyof typeof IC; count?: number };
+type NavLink = { href: string; label: string; icon: keyof typeof IC; count?: number; hint?: string };
 
 const ADMIN_GROUPS: { title: string; links: { href: string; label: string }[] }[] = [
   { title: "Люди и контент", links: [
@@ -74,6 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const skip = !session;
   const { data: requests } = useGetMyRequestsQuery(undefined, { skip });
   const { data: surveys } = useGetActiveSurveysQuery(undefined, { skip });
+  const { data: learning } = useGetLearningQuery(undefined, { skip });
 
   useEffect(() => { setDrawer(false); }, [pathname]);
   useEffect(() => { if (pathname.startsWith("/admin")) setAdminOpen(true); }, [pathname]);
@@ -103,12 +104,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const inWork = live.filter((r) => r.status === "IN_PROGRESS").length;
   const done = live.filter((r) => r.status === "DONE").length;
   const surveysLeft = (surveys ?? []).filter((s) => !s.completed).length;
+  // Обучение: всё, что ещё не пройдено — курсы в процессе и новые, тесты без зачёта
+  const courses = learning?.courses ?? [];
+  const learnWork = courses.filter((c) => c.state === "IN_PROGRESS").length;
+  const learnNew = courses.filter((c) => c.state !== "IN_PROGRESS" && c.state !== "COMPLETED").length
+    + (learning?.tests ?? []).filter((t) => t.state !== "PASSED" && t.state !== "IN_REVIEW").length;
+  const learnLeft = learnWork + learnNew;
+  const learnHint = `В процессе: ${learnWork} · не начато: ${learnNew}`;
 
   const main: NavLink[] = [
     { href: "/", label: "Главная", icon: "home" },
     { href: "/requests", label: "Заявки и календарь", icon: "requests", count: pending + inWork },
     { href: "/surveys", label: "Опросы", icon: "surveys", count: surveysLeft },
-    { href: "/learning", label: "Обучение", icon: "learning" },
+    { href: "/learning", label: "Обучение", icon: "learning", count: learnLeft, hint: learnHint },
     { href: "/knowledge-base", label: "База знаний", icon: "kb" },
     { href: "/org", label: "Оргструктура", icon: "org" },
   ];
@@ -121,7 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const bottom: NavLink[] = [
     { href: "/requests", label: "Заявки", icon: "requests", count: pending + inWork },
     { href: "/surveys", label: "Опросы", icon: "surveys", count: surveysLeft },
-    { href: "/learning", label: "Обучение", icon: "learning" },
+    { href: "/learning", label: "Обучение", icon: "learning", count: learnLeft },
     { href: "/knowledge-base", label: "База", icon: "kb" },
     { href: "/org", label: "Люди", icon: "org" },
   ];
@@ -132,7 +140,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <Link key={l.href} href={l.href} className={`${styles.item} ${isActive(l.href) ? styles.itemActive : ""}`} aria-current={isActive(l.href) ? "page" : undefined}>
       <Icon d={IC[l.icon]} />
       <span className={styles.itemLabel}>{l.label}</span>
-      {l.count ? <span className={styles.count}>{l.count}</span> : null}
+      {l.count ? <span className={styles.count} title={l.hint}>{l.count}</span> : null}
     </Link>
   );
 
