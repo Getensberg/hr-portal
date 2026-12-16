@@ -20,3 +20,8 @@
 @media (max-width: 640px) {
   .footer { padding: 20px 16px; margin-top: 32px; }
 }
+
+/* На компьютере разделы уже в боковом меню: ссылки в подвале нужны только на телефоне и планшете */
+@media (min-width: 1025px) {
+  .nav { display: none; }
+}
