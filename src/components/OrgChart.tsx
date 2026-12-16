@@ -242,7 +242,7 @@ function TopUnit({ node, colors }: { node: TopNode; colors: Map<string, string> 
   );
 }
 
-export function OrgChart({ people, departments }: { people: ChartPerson[]; departments: ChartDepartment[] }) {
+export function OrgChart({ people, departments, initialPersonId }: { people: ChartPerson[]; departments: ChartDepartment[]; initialPersonId?: string | null }) {
   const tops = useMemo(
     () => buildForest(people).map(buildTop).sort(bySize),
     [people]
@@ -259,6 +259,12 @@ export function OrgChart({ people, departments }: { people: ChartPerson[]; depar
   const [auto, setAuto] = useState(true);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [selected, setSelected] = useState<ChartPerson | null>(null);
+  // Пришли из поиска: сразу открываем карточку нужного человека
+  useEffect(() => {
+    if (!initialPersonId) return;
+    const p = people.find((x) => x.id === initialPersonId);
+    if (p) setSelected(p);
+  }, [initialPersonId, people]);
   const viewport = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);

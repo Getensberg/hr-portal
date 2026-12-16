@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useGetContentQuery } from "@/store/api";
 import { PageShell } from "@/components/PageShell";
 import { Select } from "@/components/Select";
@@ -35,12 +36,22 @@ function FileRow({ file }: { file: DocFile }) {
   );
 }
 
-export default function DocumentsPage() {
+function DocumentsContent() {
+  const docId = useSearchParams().get("doc");
   const { data: items, isLoading } = useGetContentQuery({ type: "POLICY_DOCUMENT" });
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [activeFolder, setActiveFolder] = useState(""); // компьютер: выбранная папка в списке слева
   const [openFolders, setOpenFolders] = useState<Record<string, boolean>>({}); // телефон: развёрнутые папки
+
+  // Пришли из поиска: оставляем на экране только этот документ и раскрываем его папку
+  useEffect(() => {
+    const doc = docId ? (items ?? []).find((i) => i.id === docId) : null;
+    if (!doc) return;
+    setSearch(doc.title);
+    const folder = doc.category || NO_FOLDER;
+    setOpenFolders((prev) => ({ ...prev, [folder]: true }));
+  }, [docId, items]);
 
   const categories = Array.from(
     new Set((items ?? []).map((i) => i.category).filter((c): c is string => Boolean(c)))
@@ -155,5 +166,13 @@ export default function DocumentsPage() {
 
       {filtered.length === 0 && !isLoading && <p className="text-s">Ничего не найдено</p>}
     </PageShell>
+  );
+}
+
+export default function DocumentsPage() {
+  return (
+    <Suspense fallback={null}>
+      <DocumentsContent />
+    </Suspense>
   );
 }

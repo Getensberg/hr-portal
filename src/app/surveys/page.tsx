@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useGetActiveSurveysQuery, useSubmitSurveyMutation } from "@/store/api";
 import type { SurveyItem } from "@/store/api";
 import { PageShell } from "@/components/PageShell";
@@ -20,13 +21,15 @@ function plural(n: number, one: string, few: string, many: string) {
   return many;
 }
 
-export default function SurveysPage() {
+function SurveysContent() {
+  const idParam = useSearchParams().get("id");
   const { data: surveys, isLoading } = useGetActiveSurveysQuery();
   const [submitSurvey, { isLoading: sending }] = useSubmitSurveyMutation();
   const [error, setError] = useState<{ id: string; message: string } | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [sendingId, setSendingId] = useState<string | null>(null);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(idParam);
+  useEffect(() => { if (idParam) setActiveId(idParam); }, [idParam]);
   const [kind, setKind] = useState<"all" | "survey" | "box">("all");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
@@ -248,5 +251,13 @@ export default function SurveysPage() {
         </>
       )}
     </PageShell>
+  );
+}
+
+export default function SurveysPage() {
+  return (
+    <Suspense fallback={null}>
+      <SurveysContent />
+    </Suspense>
   );
 }

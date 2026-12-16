@@ -71,7 +71,10 @@ export function Footer() {
       </div>
 
       <div className={styles.bottom}>
-        <Link href="/privacy" className={styles.legal}>Политика конфиденциальности</Link>
+        <span className={styles.legalLinks}>
+          <Link href="/privacy" className={styles.legal}>Политика конфиденциальности</Link>
+          <Link href="/consent" className={styles.legal}>Согласие на обработку персональных данных</Link>
+        </span>
         <span className={styles.copy}>© {new Date().getFullYear()} Magssory</span>
       </div>
     </footer>

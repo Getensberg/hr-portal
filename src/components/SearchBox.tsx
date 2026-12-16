@@ -98,7 +98,8 @@ export function SearchBox({ isAdmin, autoFocus = false, onNavigate, className }:
     setQ("");
     inputRef.current?.blur();
     onNavigate?.();
-    router.push(href);
+    if (/^https?:\/\//.test(href)) window.open(href, "_blank", "noopener,noreferrer");
+    else router.push(href);
   }
 
   function onKeyDown(e: React.KeyboardEvent) {

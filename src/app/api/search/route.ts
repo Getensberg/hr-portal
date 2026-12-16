@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
       where: { OR: [{ title: has }, { content: has }, { category: has }, { fileName: has }] },
       orderBy: [{ isImportant: "desc" }, { createdAt: "desc" }],
       take: 40,
-      select: { id: true, title: true, type: true, category: true, createdAt: true, fileName: true },
+      select: { id: true, title: true, type: true, category: true, createdAt: true, fileName: true, fileUrl: true },
     }),
     prisma.course.findMany({
       where: { AND: [courseAccessWhere(userId), { OR: [{ title: has }, { description: has }, { category: has }] }] },
@@ -83,7 +83,7 @@ export async function GET(req: NextRequest) {
         id: c.id,
         title: c.title,
         sub: [c.category, g.type === "POLICY_DOCUMENT" ? c.fileName : day(c.createdAt)].filter(Boolean).join(" · "),
-        href: g.type === "POLICY_DOCUMENT" ? "/documents" : g.type === "GALLERY_ALBUM" ? "/gallery" : `/news/${c.id}`,
+        href: g.type === "POLICY_DOCUMENT" ? `/documents?doc=${c.id}` : g.type === "GALLERY_ALBUM" ? (c.fileUrl || "/gallery") : `/news/${c.id}`,
       }));
     if (items.length) groups.push({ key: g.key, title: g.title, items });
   }
@@ -93,9 +93,9 @@ export async function GET(req: NextRequest) {
   ];
   if (learning.length) groups.push({ key: "learning", title: "Обучение", items: learning });
   if (surveys.length)
-    groups.push({ key: "surveys", title: "Опросы", items: surveys.map((s) => ({ id: s.id, title: s.title, sub: s.isSuggestionBox ? "ящик предложений" : "опрос", href: "/surveys" })) });
+    groups.push({ key: "surveys", title: "Опросы", items: surveys.map((s) => ({ id: s.id, title: s.title, sub: s.isSuggestionBox ? "ящик предложений" : "опрос", href: `/surveys?id=${s.id}` })) });
   if (people.length)
-    groups.push({ key: "people", title: "Люди", items: people.map((p) => ({ id: p.id, title: p.fullName, sub: [p.position, p.department].filter(Boolean).join(" · "), href: "/org" })) });
+    groups.push({ key: "people", title: "Люди", items: people.map((p) => ({ id: p.id, title: p.fullName, sub: [p.position, p.department].filter(Boolean).join(" · "), href: `/org?person=${p.id}` })) });
   if (requests.length)
     groups.push({
       key: "requests",
