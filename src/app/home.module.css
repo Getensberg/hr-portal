@@ -141,7 +141,7 @@
   .tiles { gap: 10px; }
   .tile { padding: 14px 12px; gap: 8px; border-radius: 14px; min-height: 0; }
   .tileTop { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 13px; }
-  .tileNum { font-size: 26px; order: -1; }
+  .tileNum { font-size: 26px; order: -1; padding-left: 4px; }
   .tileSub { display: none; }
   .newsCard { flex-basis: 100%; }
   .cardHead { padding: 12px; }
