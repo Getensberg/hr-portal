@@ -39,7 +39,7 @@ export default function proxy(req: NextRequest, event: Parameters<typeof authPro
 export const config = {
   matcher: [
     "/api/:path*",
-    // всё, кроме страницы входа, всех API-роутов и статики
-    "/((?!login|set-password|api|_next/static|_next/image|favicon.ico).*)",
+    // всё, кроме входа, установки пароля, политики конфиденциальности, API-роутов и статики
+    "/((?!login|set-password|privacy|api|_next/static|_next/image|favicon.ico).*)",
   ],
 };

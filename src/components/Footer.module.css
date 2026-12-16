@@ -1,27 +1,40 @@
+/* Подвал: тёмный блок со скруглением, всегда внизу страницы (каркас прижимает его к низу) */
 .footer {
-  border-top: 1px solid var(--color-border);
-  background: transparent;
-  padding: 20px 40px;
-  margin-top: 40px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
+  margin: 40px 40px 24px;
+  padding: 40px 48px 28px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #1A1D26 0%, #12141A 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -40px 60px -40px rgba(0, 0, 0, 0.6);
+  color: #E8EAF0;
+  flex-shrink: 0;
 }
-.nav { display: flex; gap: 8px 20px; flex-wrap: wrap; flex-basis: 100%; padding-bottom: 16px; border-bottom: 1px solid var(--color-border); }
-.nav a { color: var(--color-text-primary); text-decoration: none; font-size: 15px; font-weight: 600; }
-.nav a:hover { color: var(--color-accent); }
-.links { display: flex; gap: 8px 20px; flex-wrap: wrap; }
-.links a { color: var(--color-text-secondary); text-decoration: none; font-size: 14px; }
-.links a:hover { color: var(--color-accent); }
-.copy { font-size: 12px; color: var(--color-text-tertiary); }
+.inner { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 32px; }
 
+.brandCol { display: flex; flex-direction: column; gap: 14px; }
+.logo { font-size: 26px; font-weight: 500; letter-spacing: 0.06em; color: #FFFFFF; text-decoration: none; margin-bottom: 6px; }
+.company { font-size: 15px; color: #FFFFFF; }
+.contact { font-size: 15px; color: #E8EAF0; text-decoration: none; }
+.contact:hover { color: #FFFFFF; text-decoration: underline; }
+
+.col { display: flex; flex-direction: column; gap: 10px; }
+.colTitle { font-size: 16px; font-weight: 500; color: #FFFFFF; margin-bottom: 4px; }
+.link { font-size: 14px; color: #B9BFCD; text-decoration: none; width: fit-content; }
+.link:hover { color: #FFFFFF; }
+
+.bottom {
+  margin-top: 32px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.legal { font-size: 13px; color: #9AA1B2; text-decoration: underline; text-underline-offset: 3px; }
+.legal:hover { color: #FFFFFF; }
+.copy { font-family: var(--font-mono); font-size: 12px; color: #8A91A3; }
+
+@media (max-width: 1100px) {
+  .inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brandCol { grid-column: 1 / -1; }
+}
 @media (max-width: 640px) {
-  .footer { padding: 20px 16px; margin-top: 32px; }
-}
-
-/* На компьютере разделы уже в боковом меню: ссылки в подвале нужны только на телефоне и планшете */
-@media (min-width: 1025px) {
-  .nav { display: none; }
+  .footer { margin: 28px 12px 16px; padding: 28px 20px 22px; border-radius: 20px; }
+  .inner { gap: 26px 16px; }
+  .logo { font-size: 22px; }
 }
