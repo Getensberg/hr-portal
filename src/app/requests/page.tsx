@@ -11,8 +11,8 @@ import styles from "./requests.module.css";
 function Content() {
   const param = useSearchParams().get("view");
   const view = param === "calendar" ? "calendar" : param === "archive" ? "archive" : "requests";
+  // Одна ширина для всех вкладок: заголовок и переключатель не прыгают при смене вкладки
   return (
-    {/* Одна ширина для всех вкладок: заголовок и переключатель не прыгают при смене вкладки */}
     <PageShell title="Заявки и календарь" wide>
       <div className={styles.tabs} role="tablist">
         <Link href="/requests" role="tab" aria-selected={view === "requests"} className={`${styles.tab} ${view === "requests" ? styles.tabActive : ""}`} scroll={false}>
