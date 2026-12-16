@@ -14,11 +14,11 @@
 .row {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 10px 16px; border-radius: 16px;
-  margin-bottom: 8px; background: #F6F5FF;
+  margin-bottom: 8px; background: var(--color-bg-alt);
 }
 .question {
   border-radius: 16px;
-  padding: 12px 16px; margin-bottom: 8px; background: #F6F5FF;
+  padding: 12px 16px; margin-bottom: 8px; background: var(--color-bg-alt);
 }
 .statusRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .badge { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: var(--radius-pill); white-space: nowrap; }

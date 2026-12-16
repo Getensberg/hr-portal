@@ -1,5 +1,5 @@
 .taskList { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-.taskRow { display: flex; align-items: center; gap: 10px; background: #F6F5FF; border-radius: 14px; padding: 8px 8px 8px 12px; }
+.taskRow { display: flex; align-items: center; gap: 10px; background: var(--color-bg-alt); border-radius: 14px; padding: 8px 8px 8px 12px; }
 .taskTitle { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
 .when { color: var(--color-text-muted); font-size: 12px; }
 .done, .pending { flex: none; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }

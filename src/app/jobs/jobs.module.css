@@ -8,7 +8,7 @@
 .title { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.3px; }
 .chip { background: var(--tint-lilac-bg); color: var(--tint-lilac-fg); font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: var(--radius-pill); }
 .desc { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--color-text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
-.referralForm { display: flex; flex-direction: column; gap: 10px; background: #F6F5FF; border-radius: 18px; padding: 16px; }
+.referralForm { display: flex; flex-direction: column; gap: 10px; background: var(--color-bg-alt); border-radius: 18px; padding: 16px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .muted { margin: 0; font-size: 14px; color: var(--color-text-muted); }
 

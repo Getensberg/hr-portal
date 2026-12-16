@@ -10,7 +10,7 @@
   cursor: pointer;
   font-size: 20px; line-height: 1;
 }
-.navBtn:hover { background: #DEDBFF; }
+.navBtn:hover { background: var(--color-accent-soft); }
 .option { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--color-text-secondary); }
 
 .board { display: flex; align-items: flex-start; gap: 0; }
@@ -44,7 +44,7 @@
 @media (max-width: 640px) {
   .header { gap: 10px; }
   .title { min-width: 0; flex: 1; font-size: 17px; }
-  .option { margin-left: 0; flex-basis: 100%; background: #F6F5FF; border-radius: 14px; padding: 10px 12px; font-size: 13px; }
+  .option { margin-left: 0; flex-basis: 100%; background: var(--color-bg-alt); border-radius: 14px; padding: 10px 12px; font-size: 13px; }
   .names { width: 112px; }
   .namesHead { font-size: 10px; }
   .nameCell { font-size: 12px; padding: 0 6px; }

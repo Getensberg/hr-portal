@@ -9,7 +9,7 @@
 .field { display: flex; flex-direction: column; gap: 6px; }
 .label { font-size: 12px; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
 
-.segment { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #F6F5FF; border-radius: var(--radius-pill); padding: 5px; }
+.segment { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: var(--color-bg-alt); border-radius: var(--radius-pill); padding: 5px; }
 .seg { border: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--color-text-secondary); padding: 10px 8px; border-radius: var(--radius-pill); cursor: pointer; }
 .segHoliday { background: var(--tint-rose-bg); color: var(--tint-rose-fg); }
 .segBlocked { background: var(--tint-sand-bg); color: var(--tint-sand-fg); }

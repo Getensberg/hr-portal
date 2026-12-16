@@ -11,7 +11,7 @@
   font-size: 20px;
   line-height: 1;
 }
-.navBtn:hover { background: #DEDBFF; }
+.navBtn:hover { background: var(--color-accent-soft); }
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .weekday { text-align: center; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--color-text-muted); padding-bottom: 6px; }
 .cell {
@@ -34,7 +34,7 @@
 .legendDesktop { display: block; }
 @media (max-width: 640px) {
   .legendDesktop { display: none; }
-  .legendMobile { display: block; margin-top: 12px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg-alt, #F6F5FF); }
+  .legendMobile { display: block; margin-top: 12px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg-alt, var(--color-bg-alt)); }
   .legendMobile summary { list-style: none; cursor: pointer; padding: 12px 14px; font-size: 14px; font-weight: 600; color: var(--color-accent); display: flex; justify-content: space-between; align-items: center; }
   .legendMobile summary::-webkit-details-marker { display: none; }
   .legendMobile summary::after { content: "▾"; transition: transform 0.15s; }

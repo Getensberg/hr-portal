@@ -20,14 +20,14 @@
 .table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--color-text-secondary); }
 .table th {
   text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
-  color: var(--color-text-muted); padding: 14px 16px; background: #F6F5FF; border-bottom: 1px solid var(--color-border); white-space: nowrap;
+  color: var(--color-text-muted); padding: 14px 16px; background: var(--color-bg-alt); border-bottom: 1px solid var(--color-border); white-space: nowrap;
 }
 .table td { padding: 12px 16px; border-bottom: 1px solid var(--color-bg-card); vertical-align: top; }
 .table tr:last-child td { border-bottom: none; }
 .title { font-weight: 600; color: var(--color-text-primary); }
 .sub { font-size: 12px; font-weight: 400; color: var(--color-text-tertiary); margin-top: 2px; }
 .linkBtn { background: var(--tint-sand-bg); border: none; padding: 3px 12px; border-radius: var(--radius-pill); font: inherit; font-weight: 600; color: var(--tint-sand-fg); cursor: pointer; }
-.expand { background: #F6F5FF; font-size: 13px; line-height: 1.5; }
+.expand { background: var(--color-bg-alt); font-size: 13px; line-height: 1.5; }
 .hint { font-size: 13px; color: var(--color-text-tertiary); margin: 12px 0 0; }
 .empty { font-size: 14px; color: var(--color-text-tertiary); }
 .stats > .stat:nth-child(4n+1) { background: var(--tint-lilac-bg); border-color: transparent; }

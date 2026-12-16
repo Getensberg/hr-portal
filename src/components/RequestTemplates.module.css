@@ -33,7 +33,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #F6F5FF;
+  background: var(--color-bg-alt);
   border-radius: 16px;
   padding: 12px 14px;
 }

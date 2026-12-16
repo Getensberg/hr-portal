@@ -5,7 +5,7 @@
 .kindTabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 40px; }
 .card { display: flex; flex-direction: column; gap: 10px; min-height: 190px; text-decoration: none; color: inherit; background: var(--color-white); border: 1px solid var(--color-border); border-radius: 20px; padding: 22px 24px; box-shadow: var(--shadow-card); transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
-.card:hover { border-color: var(--color-accent); box-shadow: 0 10px 24px rgba(79, 70, 229, 0.10); transform: translateY(-2px); }
+.card:hover { border-color: var(--color-accent); box-shadow: 0 10px 24px rgba(30, 44, 100, 0.12); transform: translateY(-2px); }
 .cardTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .kind { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--tint-lilac-fg); background: var(--tint-lilac-bg); border-radius: var(--radius-pill); padding: 4px 12px; }
 .category { font-size: 12px; color: var(--color-text-tertiary); }
