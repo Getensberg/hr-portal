@@ -5,6 +5,11 @@ import { PutBucketCorsCommand, GetBucketCorsCommand } from "@aws-sdk/client-s3";
 import { s3, s3Bucket } from "../src/lib/s3";
 
 async function main() {
+  const missing = ["S3_BUCKET", "S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY"].filter((k) => !process.env[k]);
+  if (missing.length) {
+    console.error(`В .env не заданы: ${missing.join(", ")}. Скопируйте их из переменных приложения в Timeweb и запустите снова.`);
+    process.exit(1);
+  }
   const origins = Array.from(
     new Set(
       [process.env.NEXTAUTH_URL, process.env.PORTAL_URL, "http://localhost:3000"]
