@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getHRSession } from "@/lib/guards";
 import { parseBody } from "@/lib/validate";
 import { courseUpdateSchema } from "@/lib/schemas";
+import { deleteOwnVideo } from "@/lib/s3";
 
 export async function GET(
   req: NextRequest,
@@ -86,10 +87,13 @@ export async function DELETE(
   const session = await getHRSession();
   if (!session) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
+  // Загруженные видео уроков удаляем из хранилища вместе с курсом
+  const videos = await prisma.lesson.findMany({ where: { courseId: id }, select: { videoUrl: true } });
   try {
     await prisma.course.delete({ where: { id } });
   } catch {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
+  await Promise.all(videos.map((l) => deleteOwnVideo(l.videoUrl)));
   return NextResponse.json({ id, deleted: true });
 }

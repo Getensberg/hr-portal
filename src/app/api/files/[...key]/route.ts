@@ -4,6 +4,8 @@ import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getTeamUserIds } from "@/lib/team";
+import { courseAccessWhere } from "@/lib/learning";
+import { presignVideoView, VIDEO_KEY_RE } from "@/lib/s3";
 
 // Закрытые файлы: хранятся в S3 без публичного доступа, отдаются только вошедшим в портал.
 // Вложения заявок видят только автор, HR и руководитель автора.
@@ -33,6 +35,21 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
 
   const { key: parts } = await params;
   const key = parts.join("/");
+
+  // Видео уроков: проверяем доступ к курсу и отправляем браузер прямо в хранилище по временной ссылке.
+  // Так видео не идёт через сервер портала, а перемотка работает силами самого хранилища.
+  if (key.startsWith("videos/")) {
+    if (!VIDEO_KEY_RE.test(key)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (session.user.role !== "HR_ADMIN") {
+      const lesson = await prisma.lesson.findFirst({
+        where: { videoUrl: `/api/files/${key}`, course: courseAccessWhere(session.user.id) },
+        select: { id: true },
+      });
+      if (!lesson) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    const url = await presignVideoView(key);
+    return NextResponse.redirect(url, { status: 302, headers: { "Cache-Control": "private, no-store" } });
+  }
   if (!KEY_RE.test(key)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   if (key.startsWith("requests/") && session.user.role !== "HR_ADMIN") {

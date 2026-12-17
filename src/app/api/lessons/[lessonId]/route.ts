@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getHRSession } from "@/lib/guards";
 import { parseBody } from "@/lib/validate";
 import { lessonUpdateSchema } from "@/lib/schemas";
+import { deleteOwnVideo } from "@/lib/s3";
 
 export async function PATCH(
   req: NextRequest,
@@ -16,6 +17,9 @@ export async function PATCH(
   if (!parsed.ok) return parsed.response;
   const body = parsed.data;
 
+  const before = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { videoUrl: true } });
+  if (!before) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
   try {
     const updated = await prisma.lesson.update({
       where: { id: lessonId },
@@ -26,6 +30,8 @@ export async function PATCH(
         files: body.files,
       },
     });
+    // Видео заменили или убрали: старый файл больше не нужен
+    if (body.videoUrl !== undefined && before.videoUrl !== updated.videoUrl) await deleteOwnVideo(before.videoUrl);
     return NextResponse.json(updated);
   } catch {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -41,7 +47,8 @@ export async function DELETE(
   if (!session) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   try {
-    await prisma.lesson.delete({ where: { id: lessonId } });
+    const removed = await prisma.lesson.delete({ where: { id: lessonId }, select: { videoUrl: true } });
+    await deleteOwnVideo(removed.videoUrl);
   } catch {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

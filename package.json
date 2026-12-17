@@ -9,6 +9,7 @@
     "lint": "eslint",
     "reset-link": "tsx --env-file=.env scripts/reset-link.ts",
     "weak-passwords": "tsx --env-file=.env scripts/weak-passwords.ts",
+    "s3-cors": "tsx --env-file=.env scripts/s3-cors.ts",
     "start:prod": "prisma migrate deploy && next start -H 0.0.0.0 -p ${PORT:-3000}"
   },
   "prisma": {
@@ -16,6 +17,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1167.0",
+    "@aws-sdk/s3-request-presigner": "^3.1167.0",
     "@fontsource/montserrat": "^5.3.0",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",

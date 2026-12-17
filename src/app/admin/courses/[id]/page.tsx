@@ -18,6 +18,7 @@ import {
 } from "@/store/api";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/Button";
+import { VideoField } from "@/components/VideoField";
 import { TestEditor } from "@/components/TestEditor";
 import { AttachButton } from "@/components/AttachButton";
 import styles from "./course-editor.module.css";
@@ -89,6 +90,7 @@ function LessonsSection({ course }: { course: CourseDetail }) {
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [videoBusy, setVideoBusy] = useState(false);
 
   function reset() {
     setEditingId(null);
@@ -161,14 +163,14 @@ function LessonsSection({ course }: { course: CourseDetail }) {
       <form onSubmit={submit} className={styles.form}>
         <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Название урока" />
         <textarea className="textarea" value={content} onChange={(e) => setContent(e.target.value)} rows={6} placeholder="Текст урока" />
-        <input className="input" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="Ссылка на видео (YouTube, Rutube, Google Drive)" />
+        <VideoField key={editingId ?? "new"} value={videoUrl} onChange={setVideoUrl} onBusyChange={setVideoBusy} />
         <div>
           <AttachButton files={files} onChange={setFiles} label="Прикрепить файлы к уроку" multiple />
           {editingId && <p className={styles.hint}>Если выбрать новые файлы, они заменят прежние. Если не выбирать, прежние останутся.</p>}
         </div>
         {error && <p className={styles.error}>{error}</p>}
         <div className={styles.actions}>
-          <Button type="submit" disabled={saving}>{editingId ? "Сохранить урок" : "Добавить урок"}</Button>
+          <Button type="submit" disabled={saving || videoBusy}>{editingId ? "Сохранить урок" : "Добавить урок"}</Button>
           {editingId && <Button type="button" variant="secondary" onClick={reset}>Отмена</Button>}
         </div>
       </form>

@@ -109,7 +109,12 @@ export default function LearningCoursePage() {
               <h2 className={styles.lessonTitle}>{active.title}</h2>
 
               {active.videoUrl &&
-                (embed ? (
+                (active.videoUrl.startsWith("/api/files/videos/") ? (
+                  // Своё видео: обычный плеер с перемоткой и полноэкранным режимом
+                  <div className={styles.video}>
+                    <video key={active.id} src={active.videoUrl} controls preload="metadata" playsInline controlsList="nodownload" />
+                  </div>
+                ) : embed ? (
                   <div className={styles.video}>
                     <iframe src={embed} title={active.title} allowFullScreen />
                   </div>

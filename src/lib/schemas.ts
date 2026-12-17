@@ -179,6 +179,15 @@ const httpUrl = z
   .trim()
   .refine((v) => v === "" || /^https?:\/\//i.test(v), "Ссылка на видео должна начинаться с http:// или https://");
 
+// Видео урока: ссылка (YouTube, Rutube, VK) или загруженный в портал файл
+const lessonVideo = z
+  .string()
+  .trim()
+  .refine(
+    (v) => v === "" || /^https?:\/\//i.test(v) || /^\/api\/files\/videos\/[0-9a-f-]{36}-[\w.-]{1,120}$/.test(v),
+    "Ссылка на видео должна начинаться с http:// или https://"
+  );
+
 // ---------- Курсы ----------
 
 export const courseCreateSchema = z.object({
@@ -202,7 +211,7 @@ export const lessonCreateSchema = z
   .object({
     title: z.string({ error: "Укажите название урока" }).trim().min(1, "Укажите название урока").max(200, "Название слишком длинное"),
     content: z.string().trim().max(50000, "Текст урока слишком длинный").nullish().transform((v) => v ?? ""),
-    videoUrl: httpUrl.nullish().transform((v) => v ?? ""),
+    videoUrl: lessonVideo.nullish().transform((v) => v ?? ""),
     files: z.array(fileRef).max(20, "Слишком много файлов").nullish().transform((v) => v?.map((f) => ({ url: f.url, name: f.name }))),
   })
   .refine((v) => v.content !== "" || v.videoUrl !== "" || (v.files?.length ?? 0) > 0, {
@@ -213,7 +222,7 @@ export const lessonCreateSchema = z
 export const lessonUpdateSchema = z.object({
   title: z.string().trim().min(1, "Название не может быть пустым").max(200, "Название слишком длинное").optional(),
   content: z.string().trim().max(50000, "Текст урока слишком длинный").optional(),
-  videoUrl: httpUrl.nullish().transform((v) => (v === undefined ? undefined : v || null)),
+  videoUrl: lessonVideo.nullish().transform((v) => (v === undefined ? undefined : v || null)),
   files: z.array(fileRef).max(20, "Слишком много файлов").optional().transform((v) => v?.map((f) => ({ url: f.url, name: f.name }))),
 });
 
