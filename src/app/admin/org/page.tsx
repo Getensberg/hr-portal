@@ -18,6 +18,9 @@ import styles from "./org-admin.module.css";
 import { DepartmentInput } from "@/components/DepartmentInput";
 import { useGetDepartmentsQuery, useCreateDepartmentMutation, useUpdateDepartmentColorMutation, useDeleteDepartmentMutation } from "@/store/api";
 import { getErrorMessage } from "@/lib/errors";
+import { AttachButton } from "@/components/AttachButton";
+import { FileTypeIcon } from "@/components/FileTypeIcon";
+import { useGetOrgDocumentsQuery, useCreateOrgDocumentMutation, useDeleteOrgDocumentMutation, useUploadFileMutation } from "@/store/api";
 
 export default function AdminOrgPage() {
   const { data: session, status } = useSession();
@@ -51,6 +54,42 @@ export default function AdminOrgPage() {
   const [deleteDepartment] = useDeleteDepartmentMutation();
   const [newDeptName, setNewDeptName] = useState("");
   const [deptError, setDeptError] = useState("");
+
+  // Файлы оргструктуры (например, схема отделов в PDF): видны всем на странице «Оргструктура»
+  const { data: docs } = useGetOrgDocumentsQuery();
+  const [createDoc] = useCreateOrgDocumentMutation();
+  const [deleteDoc] = useDeleteOrgDocumentMutation();
+  const [uploadFile] = useUploadFileMutation();
+  const [docTitle, setDocTitle] = useState("");
+  const [docDescription, setDocDescription] = useState("");
+  const [docFiles, setDocFiles] = useState<File[]>([]);
+  const [docError, setDocError] = useState("");
+  const [docSaving, setDocSaving] = useState(false);
+
+  async function handleDocSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const file = docFiles[0];
+    if (!file) return setDocError("Прикрепите файл");
+    setDocError("");
+    setDocSaving(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const uploaded = await uploadFile(formData).unwrap();
+      await createDoc({ title: docTitle.trim() || uploaded.name.replace(/\.[^.]+$/, ""), description: docDescription, fileUrl: uploaded.url, fileName: uploaded.name }).unwrap();
+      setDocTitle("");
+      setDocDescription("");
+      setDocFiles([]);
+    } catch (err) {
+      setDocError(getErrorMessage(err, "Не удалось загрузить файл"));
+    } finally {
+      setDocSaving(false);
+    }
+  }
+
+  function handleDeleteDoc(id: string, title: string) {
+    if (confirm(`Удалить файл «${title}»?`)) deleteDoc(id);
+  }
 
   const [isHead, setIsHead] = useState(false);
   const [managerTouched, setManagerTouched] = useState(false);
@@ -245,6 +284,39 @@ function renderNode(node: OrgPersonNode, depth: number): React.ReactNode {
 
       <div className={styles.tree}>
         {tree.length > 0 ? tree.map((n) => renderNode(n, 0)) : <p className={styles.muted}>Пока никто не добавлен</p>}
+      </div>
+
+      <h2 className={styles.h2}>Файлы оргструктуры</h2>
+      <p className={styles.muted}>Готовая схема или документ (чаще всего PDF, до 20 МБ). Файл увидят все на странице «Оргструктура», он не связан с деревом выше.</p>
+      <form onSubmit={handleDocSubmit} className={styles.panel}>
+        <label className={styles.field}>
+          <span className={styles.label}>Название</span>
+          <input className="input" value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder="Например, «Схема отделов 2026». Можно не заполнять — возьмём имя файла" />
+        </label>
+        <label className={styles.field}>
+          <span className={styles.label}>Описание</span>
+          <textarea className="textarea" value={docDescription} onChange={(e) => setDocDescription(e.target.value)} placeholder="Необязательно" rows={2} />
+        </label>
+        <AttachButton files={docFiles} onChange={(f) => setDocFiles(f.slice(-1))} label="Прикрепить файл" />
+        <FormError message={docError || null} />
+        <div className={styles.actions}><Button type="submit" disabled={docSaving}>{docSaving ? "Загружаем..." : "Добавить файл"}</Button></div>
+      </form>
+      <div className={styles.items}>
+        {docs?.map((d) => (
+          <div key={d.id} className={styles.item}>
+            {d.fileName && <FileTypeIcon name={d.fileName} />}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              {d.fileUrl ? (
+                <a className={styles.itemTitle} href={d.fileUrl} target="_blank" rel="noopener noreferrer">{d.title}</a>
+              ) : (
+                <div className={styles.itemTitle}>{d.title}</div>
+              )}
+              {d.description && <div className={styles.treeMeta}>{d.description}</div>}
+            </div>
+            <Button size="sm" variant="danger" onClick={() => handleDeleteDoc(d.id, d.title)}>Удалить</Button>
+          </div>
+        ))}
+        {docs?.length === 0 && <p className={styles.muted}>Пока ничего не добавлено</p>}
       </div>
 
       <h2 className={styles.h2}>Отделы и цвета</h2>

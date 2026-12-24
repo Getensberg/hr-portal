@@ -14,6 +14,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Все запросы к API проходят через proxy.ts, а он по умолчанию обрезает тело запроса до 10 МБ.
+    // Из-за этого файлы больше 10 МБ не загружались («Некорректный запрос»). Лимит самой загрузки — 20 МБ.
+    proxyClientMaxBodySize: "25mb",
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
