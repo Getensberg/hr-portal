@@ -1,14 +1,19 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getHRSession } from "@/lib/guards";
 import { buildUserProgress } from "@/lib/learningReport";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const session = await getHRSession();
   if (!session) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
+  // По умолчанию HR-аккаунты в отчёт не входят: HR обычно проверяет свои же тесты.
+  // С ?includeHr=1 учитываем и их — удобно, чтобы убедиться, что попытки записываются.
+  const includeHr = new URL(req.url).searchParams.get("includeHr") === "1";
+  const roleFilter = includeHr ? {} : { role: { not: "HR_ADMIN" as const } };
+
   const users = await prisma.user.findMany({
-    where: { role: { not: "HR_ADMIN" } },
+    where: roleFilter,
     orderBy: { fullName: "asc" },
     select: { id: true, fullName: true, department: true, position: true },
   });
@@ -64,7 +69,7 @@ export async function GET() {
       select: { id: true, title: true, passingScore: true, course: { select: { title: true } } },
     }),
     prisma.testAttempt.findMany({
-      where: { user: { role: { not: "HR_ADMIN" } } },
+      where: { user: roleFilter },
       select: { testId: true, userId: true, status: true, passed: true, score: true },
     }),
   ]);

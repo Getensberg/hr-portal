@@ -6,6 +6,7 @@
 .statLabel { font-size: 13px; color: var(--color-text-tertiary); margin-top: 4px; }
 .statLink { display: inline-block; margin-top: 6px; font-size: 13px; }
 
+.hrToggle { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; color: var(--color-text-secondary); cursor: pointer; }
 .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab {

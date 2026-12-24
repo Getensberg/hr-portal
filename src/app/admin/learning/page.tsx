@@ -22,7 +22,8 @@ export default function AdminLearningReportPage() {
     }
   }, [session, status, router]);
 
-  const { data, isLoading } = useGetLearningReportQuery(undefined, { refetchOnMountOrArgChange: true });
+  const [includeHr, setIncludeHr] = useState(false);
+  const { data, isLoading, isFetching } = useGetLearningReportQuery({ includeHr }, { refetchOnMountOrArgChange: true });
   const [tab, setTab] = useState<Tab>("courses");
   const [openCourse, setOpenCourse] = useState<string | null>(null);
 
@@ -49,6 +50,11 @@ export default function AdminLearningReportPage() {
           {inReview > 0 && <Link className={styles.statLink} href="/admin/reviews">Перейти к проверке</Link>}
         </div>
       </div>
+
+      <label className={styles.hrToggle}>
+        <input type="checkbox" checked={includeHr} onChange={(e) => setIncludeHr(e.target.checked)} />
+        Учитывать HR-аккаунты {isFetching && <span className={styles.sub}>· обновляем…</span>}
+      </label>
 
       <div className={styles.tabs}>
         {([["courses", "Курсы"], ["tests", "Тесты"], ["employees", "Сотрудники"]] as const).map(([value, label]) => (
@@ -116,7 +122,7 @@ export default function AdminLearningReportPage() {
               </table>
             </div>
             <p className={styles.hint}>
-              «Сотрудников» это те, кто видит курс: для закрытого курса те, кому выдан доступ. HR-аккаунты в отчёт не входят.
+              «Сотрудников» это те, кто видит курс: для закрытого курса те, кому выдан доступ. HR-аккаунты входят в отчёт, только если включить «Учитывать HR-аккаунты».
             </p>
           </>
         )
@@ -159,7 +165,7 @@ export default function AdminLearningReportPage() {
               </table>
             </div>
             <p className={styles.hint}>
-              Средний балл считается по проверенным попыткам. Сотрудники свои баллы не видят, только статус.
+              Средний балл считается по проверенным попыткам. Сотрудники свои баллы не видят, только статус. Попытки HR-аккаунтов учитываются, только если включить «Учитывать HR-аккаунты».
             </p>
           </>
         )

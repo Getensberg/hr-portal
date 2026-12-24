@@ -987,8 +987,8 @@ submitReview: builder.mutation<{ passed: boolean; score: number }, { attemptId: 
   query: ({ attemptId, verdicts }) => ({ url: `/reviews/${attemptId}`, method: "POST", body: { verdicts } }),
   invalidatesTags: ["Review", "Learning", "Test"],
 }),
-getLearningReport: builder.query<LearningReport, void>({
-  query: () => "/reports/learning",
+getLearningReport: builder.query<LearningReport, { includeHr?: boolean } | void>({
+  query: (arg) => (arg && arg.includeHr ? "/reports/learning?includeHr=1" : "/reports/learning"),
   providesTags: ["Learning", "Review"],
 }),
 getTeamLearning: builder.query<{ employees: ReportEmployee[] }, void>({
