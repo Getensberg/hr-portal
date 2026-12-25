@@ -308,6 +308,8 @@ export interface TestDetail {
   accessMode: "OPEN" | "RESTRICTED";
   passingScore: number;
   maxAttempts: number;
+  timeLimitMinutes: number | null;
+  version: number;
   attemptsCount: number;
   questions: TestQuestionItem[];
   access: { id: string; user: { id: string; fullName: string; department: string | null } }[];
@@ -404,8 +406,10 @@ export interface LearningTest {
   state: LearningStatus;
   canTake: boolean;
   blockReason: "PASSED" | "IN_REVIEW" | "NO_ATTEMPTS" | "NO_QUESTIONS" | null;
+  timeLimitMinutes: number | null;
+  timer: { startedAt: string; expiresAt: string; now: string } | null;
   questions: LearningQuestion[];
-  attempts: { id: string; status: "IN_REVIEW" | "GRADED"; passed: boolean | null; submittedAt: string }[];
+  attempts: { id: string; status: "IN_REVIEW" | "GRADED"; passed: boolean | null; submittedAt: string; timedOut: boolean }[];
 }
 
 export interface ReviewListItem {
@@ -477,6 +481,8 @@ export interface ReportTestRow {
   passedPeople: number;
   inReview: number;
   avgScore: number | null;
+  version: number;
+  oldAttempts: number; // попытки на прошлых версиях теста (до изменения вопросов)
 }
 
 export interface LearningReport {
@@ -914,6 +920,7 @@ updateTest: builder.mutation<
     status?: "DRAFT" | "PUBLISHED";
     passingScore?: number;
     maxAttempts?: number;
+    timeLimitMinutes?: number | null;
   }
 >({
   query: ({ id, ...body }) => ({ url: `/tests/admin/${id}`, method: "PATCH", body }),
@@ -967,6 +974,10 @@ completeLesson: builder.mutation<{ lessonId: string }, { lessonId: string; done:
 getLearningTest: builder.query<LearningTest, string>({
   query: (id) => `/learning/tests/${id}`,
   providesTags: ["Learning"],
+}),
+startTest: builder.mutation<{ startedAt: string; expiresAt: string; now: string }, string>({
+  query: (testId) => ({ url: `/learning/tests/${testId}/start`, method: "POST" }),
+  invalidatesTags: ["Learning"],
 }),
 submitAttempt: builder.mutation<
   { id: string; status: "IN_REVIEW" | "GRADED"; passed: boolean | null },
@@ -1101,6 +1112,7 @@ export const {
   useCompleteLessonMutation, 
   useGetLearningTestQuery, 
   useSubmitAttemptMutation, 
+  useStartTestMutation,
   useGetReviewsQuery, 
   useGetReviewQuery, 
   useSubmitReviewMutation, 

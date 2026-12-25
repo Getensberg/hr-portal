@@ -66,11 +66,11 @@ export async function GET(req: NextRequest) {
         OR: [{ courseId: null, status: "PUBLISHED" }, { course: { status: "PUBLISHED" } }],
       },
       orderBy: { createdAt: "desc" },
-      select: { id: true, title: true, passingScore: true, course: { select: { title: true } } },
+      select: { id: true, title: true, passingScore: true, version: true, course: { select: { title: true } } },
     }),
     prisma.testAttempt.findMany({
       where: { user: roleFilter },
-      select: { testId: true, userId: true, status: true, passed: true, score: true },
+      select: { testId: true, userId: true, status: true, passed: true, score: true, testVersion: true },
     }),
   ]);
 
@@ -81,8 +81,11 @@ export async function GET(req: NextRequest) {
     attemptsByTest.set(a.testId, list);
   }
 
+  // Цифры по тесту считаем по текущей версии вопросов. Попытки до изменения теста не смешиваем,
+  // а показываем отдельным числом. Статус сотрудника («сдал») учитывает все версии.
   const testRows = tests.map((t) => {
-    const list = attemptsByTest.get(t.id) ?? [];
+    const all = attemptsByTest.get(t.id) ?? [];
+    const list = all.filter((a) => a.testVersion === t.version);
     const people = new Set(list.map((a) => a.userId));
     const passedPeople = new Set(list.filter((a) => a.status === "GRADED" && a.passed).map((a) => a.userId));
     const scores = list.filter((a) => a.status === "GRADED" && a.score !== null).map((a) => a.score as number);
@@ -96,6 +99,8 @@ export async function GET(req: NextRequest) {
       passedPeople: passedPeople.size,
       inReview: list.filter((a) => a.status === "IN_REVIEW").length,
       avgScore: scores.length > 0 ? Math.round(scores.reduce((s, x) => s + x, 0) / scores.length) : null,
+      version: t.version,
+      oldAttempts: all.length - list.length,
     };
   });
 

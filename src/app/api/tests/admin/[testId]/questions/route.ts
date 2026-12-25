@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getHRSession } from "@/lib/guards";
 import { parseBody } from "@/lib/validate";
 import { questionCreateSchema } from "@/lib/schemas";
+import { bumpTestVersionIfUsed } from "@/lib/learning";
 
 export async function POST(
   req: NextRequest,
@@ -14,12 +15,9 @@ export async function POST(
 
   const test = await prisma.test.findUnique({
     where: { id: testId },
-    select: { id: true, _count: { select: { attempts: true } } },
+    select: { id: true },
   });
   if (!test) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (test._count.attempts > 0) {
-    return NextResponse.json({ error: "У теста уже есть попытки прохождения, вопросы менять нельзя" }, { status: 409 });
-  }
 
   const parsed = await parseBody(req, questionCreateSchema);
   if (!parsed.ok) return parsed.response;
@@ -60,5 +58,6 @@ export async function POST(
     },
     include: { options: true },
   });
+  await bumpTestVersionIfUsed(testId);
   return NextResponse.json(created, { status: 201 });
 }

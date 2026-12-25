@@ -255,6 +255,13 @@ export const testUpdateSchema = z.object({
     .transform((n) => Math.round(n))
     .refine((n) => n >= 1 && n <= 20, "Число попыток должно быть от 1 до 20")
     .optional(),
+  // Таймер в минутах: null или 0 — без ограничения
+  timeLimitMinutes: z
+    .number({ error: "Время на тест — от 1 до 600 минут" })
+    .transform((n) => Math.round(n))
+    .refine((n) => n >= 0 && n <= 600, "Время на тест — от 1 до 600 минут")
+    .nullish()
+    .transform((n) => (n === undefined ? undefined : n ? n : null)),
   status: z.enum(["DRAFT", "PUBLISHED"], { error: "Неизвестный статус" }).optional(),
 });
 

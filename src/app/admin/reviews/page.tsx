@@ -18,7 +18,8 @@ function ReviewPanel({ attemptId, onSaved }: { attemptId: string; onSaved: (mess
   if (isLoading) return <p className="text-s">Загрузка...</p>;
   if (!review) return <p className="text-s">Не удалось загрузить попытку</p>;
 
-  const openAnswers = review.answers.filter((a) => a.kind === "OPEN");
+  // Пустые ответы (время теста вышло) уже засчитаны как неверные, оценивать их не нужно
+  const openAnswers = review.answers.filter((a) => a.kind === "OPEN" && (a.textAnswer ?? "").trim() !== "");
 
   async function save() {
     if (!review) return;
@@ -40,7 +41,9 @@ function ReviewPanel({ attemptId, onSaved }: { attemptId: string; onSaved: (mess
       {review.answers.map((a, i) => (
         <div key={a.id} className={styles.answer}>
           <p className={styles.qText}>{i + 1}. {a.text}</p>
-          {a.kind === "OPEN" ? (
+          {a.kind === "OPEN" && !(a.textAnswer ?? "").trim() ? (
+            <p className={`${styles.line} ${styles.bad}`}>Нет ответа: время теста вышло. Не засчитано автоматически.</p>
+          ) : a.kind === "OPEN" ? (
             <>
               <p className={styles.answerText}>{a.textAnswer}</p>
               <div className={styles.verdictRow}>

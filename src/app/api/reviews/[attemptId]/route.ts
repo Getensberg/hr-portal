@@ -18,21 +18,23 @@ export async function GET(
     include: {
       user: { select: { fullName: true, department: true } },
       test: { select: { title: true, course: { select: { title: true } } } },
-      answers: { include: { question: { include: { options: { orderBy: { order: "asc" } } } } } },
+      answers: true,
     },
   });
   if (!attempt) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
+  // Вопросы и варианты берём из копии, сохранённой в ответе: так видно ровно то, на что отвечал сотрудник
   const answers = [...attempt.answers]
-    .sort((a, b) => a.question.order - b.question.order)
+    .sort((a, b) => a.questionOrder - b.questionOrder)
     .map((a) => {
       const selectedIds: string[] = Array.isArray(a.selectedOptionIds) ? (a.selectedOptionIds as string[]) : [];
+      const options = (Array.isArray(a.optionsSnapshot) ? a.optionsSnapshot : []) as { id: string; text: string; isCorrect: boolean }[];
       return {
         id: a.id,
-        text: a.question.text,
-        kind: a.question.kind,
-        selectedTexts: a.question.options.filter((o) => selectedIds.includes(o.id)).map((o) => o.text),
-        correctTexts: a.question.options.filter((o) => o.isCorrect).map((o) => o.text),
+        text: a.questionText,
+        kind: a.questionKind ?? (a.textAnswer !== null ? "OPEN" : "CHOICE"),
+        selectedTexts: options.filter((o) => selectedIds.includes(o.id)).map((o) => o.text),
+        correctTexts: options.filter((o) => o.isCorrect).map((o) => o.text),
         isCorrect: a.isCorrect,
         textAnswer: a.textAnswer,
       };
@@ -61,7 +63,7 @@ export async function POST(
     select: {
       status: true,
       test: { select: { passingScore: true } },
-      answers: { select: { id: true, isCorrect: true, question: { select: { kind: true } } } },
+      answers: { select: { id: true, isCorrect: true, questionKind: true, textAnswer: true } },
     },
   });
   if (!attempt) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -76,7 +78,8 @@ export async function POST(
   let correct = 0;
   const updates = [];
   for (const a of attempt.answers) {
-    if (a.question.kind === "OPEN") {
+    // Свободный ответ без оценки (пустые по таймеру уже оценены как неверные)
+    if ((a.questionKind ?? (a.textAnswer !== null ? "OPEN" : "CHOICE")) === "OPEN" && a.isCorrect === null) {
       const v = verdicts[a.id];
       if (typeof v !== "boolean") {
         return NextResponse.json({ error: "Оцените все свободные ответы" }, { status: 400 });

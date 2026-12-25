@@ -152,6 +152,11 @@ export default function AdminLearningReportPage() {
                       <td data-label="Тест">
                         <div className={styles.title}>{t.title}</div>
                         {t.courseTitle && <div className={styles.sub}>Курс «{t.courseTitle}»</div>}
+                        {t.version > 1 && (
+                          <div className={styles.sub}>
+                            Версия {t.version}: вопросы меняли{t.oldAttempts > 0 ? `, ещё ${t.oldAttempts} попыт. на прошлых версиях не входят в цифры` : ""}
+                          </div>
+                        )}
                       </td>
                       <td data-label="Проходной балл">{t.passingScore}%</td>
                       <td data-label="Участников">{t.people}</td>
@@ -165,7 +170,7 @@ export default function AdminLearningReportPage() {
               </table>
             </div>
             <p className={styles.hint}>
-              Средний балл считается по проверенным попыткам. Сотрудники свои баллы не видят, только статус. Попытки HR-аккаунтов учитываются, только если включить «Учитывать HR-аккаунты».
+              Средний балл считается по проверенным попыткам. Сотрудники свои баллы не видят, только статус. Попытки HR-аккаунтов учитываются, только если включить «Учитывать HR-аккаунты». Если вопросы теста меняли, цифры считаются по текущей версии, а сотрудник, сдавший прошлую версию, по-прежнему считается сдавшим.
             </p>
           </>
         )

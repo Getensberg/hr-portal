@@ -90,3 +90,37 @@ export async function loadTestForUser(testId: string, userId: string) {
     },
   });
 }
+
+// ---------- Версии теста ----------
+
+// Вопросы меняют после того, как тест уже проходили: поднимаем версию.
+// Старые попытки остаются со своей версией, оценкой и копией вопросов, отчёт считает текущую версию отдельно.
+export async function bumpTestVersionIfUsed(testId: string) {
+  const test = await prisma.test.findUnique({ where: { id: testId }, select: { version: true } });
+  if (!test) return;
+  const used = await prisma.testAttempt.count({ where: { testId, testVersion: test.version } });
+  if (used > 0) await prisma.test.update({ where: { id: testId }, data: { version: { increment: 1 } } });
+}
+
+// ---------- Таймер ----------
+
+// Запас на отправку ответов после окончания времени (сеть, медленный телефон)
+export const TIMER_GRACE_MS = 60 * 1000;
+
+export function startIsExpired(start: { expiresAt: Date }, now = new Date()) {
+  return now.getTime() > start.expiresAt.getTime() + TIMER_GRACE_MS;
+}
+
+// Попытка, которую начали и не отправили вовремя (закрыли вкладку), засчитывается как несданная
+export async function closeExpiredStart(testId: string, userId: string, version: number) {
+  const start = await prisma.testStart.findUnique({ where: { testId_userId: { testId, userId } } });
+  if (!start) return null;
+  if (!startIsExpired(start)) return start; // время ещё идёт
+  await prisma.$transaction([
+    prisma.testAttempt.create({
+      data: { testId, userId, status: "GRADED", score: 0, passed: false, timedOut: true, testVersion: version, startedAt: start.startedAt, submittedAt: start.expiresAt },
+    }),
+    prisma.testStart.delete({ where: { id: start.id } }),
+  ]);
+  return null;
+}

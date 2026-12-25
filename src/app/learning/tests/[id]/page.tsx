@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useGetLearningTestQuery, useSubmitAttemptMutation } from "@/store/api";
+import { useGetLearningTestQuery, useSubmitAttemptMutation, useStartTestMutation } from "@/store/api";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/Button";
 import { StatusPill, type StatusKey } from "@/components/LearningStatus";
@@ -21,6 +21,31 @@ export default function LearningTestPage() {
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const [startTest, { isLoading: starting }] = useStartTestMutation();
+
+  // Таймер: время считает сервер, здесь только показываем остаток (с поправкой на часы компьютера)
+  const timer = test?.timer ?? null;
+  const [left, setLeft] = useState<number | null>(null);
+  const autoSent = useRef(false);
+  useEffect(() => {
+    if (!timer) { setLeft(null); return; }
+    autoSent.current = false;
+    setStarted(true);
+    const offset = new Date(timer.now).getTime() - Date.now();
+    const end = new Date(timer.expiresAt).getTime();
+    const tick = () => setLeft(Math.max(0, Math.round((end - (Date.now() + offset)) / 1000)));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [timer?.expiresAt]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Время вышло: отправляем то, что успели ответить
+  useEffect(() => {
+    if (left === 0 && timer && !autoSent.current && !submitting) {
+      autoSent.current = true;
+      void send(true);
+    }
+  }); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoading) return <p className="text-s">Загрузка...</p>;
   if (!test) {
@@ -45,19 +70,36 @@ export default function LearningTestPage() {
     });
   }
 
+  async function begin() {
+    if (!test) return;
+    setError("");
+    if (!test.timeLimitMinutes) { setStarted(true); return; }
+    try {
+      await startTest(test.id).unwrap(); // данные теста обновятся сами, вместе с вопросами и таймером
+    } catch (err) {
+      setError(getErrorMessage(err, "Не удалось начать тест"));
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    await send(false);
+  }
+
+  async function send(timeUp: boolean) {
     if (!test) return;
     setError("");
 
     const unanswered = test.questions.some((q) =>
       q.kind === "CHOICE" ? (selected[q.id] ?? []).length === 0 : !(texts[q.id] ?? "").trim()
     );
-    if (unanswered) {
-      setError("Ответьте на все вопросы");
-      return;
+    if (!timeUp) {
+      if (unanswered) {
+        setError("Ответьте на все вопросы");
+        return;
+      }
+      if (!confirm("Отправить ответы? Попытка будет засчитана, изменить ответы после отправки нельзя.")) return;
     }
-    if (!confirm("Отправить ответы? Попытка будет засчитана, изменить ответы после отправки нельзя.")) return;
 
     try {
       await submitAttempt({
@@ -71,6 +113,7 @@ export default function LearningTestPage() {
       setStarted(false);
       setSelected({});
       setTexts({});
+      if (timeUp) setError("Время вышло: ответы отправлены, засчитано то, что вы успели.");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setError(getErrorMessage(err, "Не удалось отправить ответы"));
@@ -88,7 +131,8 @@ export default function LearningTestPage() {
       <div className={styles.info}>
         <span className={`${styles.chip} ${styles.chipLilac}`}>Проходной балл: {test.passingScore}%</span>
         <span className={`${styles.chip} ${styles.chipSky}`}>Попыток: {test.attemptsUsed} из {test.maxAttempts}</span>
-        <span className={`${styles.chip} ${styles.chipMint}`}>Вопросов: {test.questions.length}</span>
+        {test.questions.length > 0 && <span className={`${styles.chip} ${styles.chipMint}`}>Вопросов: {test.questions.length}</span>}
+        {test.timeLimitMinutes && <span className={`${styles.chip} ${styles.chipSky}`}>Время: {test.timeLimitMinutes} мин</span>}
       </div>
 
       {test.state === "PASSED" && <div className={`${styles.banner} ${styles.bannerPassed}`}>Тест сдан. Пересдавать его не нужно.</div>}
@@ -111,12 +155,22 @@ export default function LearningTestPage() {
 
       {test.canTake && !started && (
         <div className={styles.actions}>
-          <Button onClick={() => setStarted(true)}>{test.attemptsUsed > 0 ? "Пройти ещё раз" : "Начать тест"}</Button>
-          <span className="text-xs">Попытка засчитывается в момент отправки ответов.</span>
+          <Button onClick={begin} disabled={starting}>{test.attemptsUsed > 0 ? "Пройти ещё раз" : "Начать тест"}</Button>
+          <span className="text-xs">
+            {test.timeLimitMinutes
+              ? `На тест даётся ${test.timeLimitMinutes} мин. Отсчёт начнётся сразу после нажатия и не остановится, даже если закрыть страницу.`
+              : "Попытка засчитывается в момент отправки ответов."}
+          </span>
         </div>
       )}
 
-      {test.canTake && started && (
+      {test.canTake && started && left !== null && (
+        <div className={`${styles.timer} ${left <= 60 ? styles.timerLow : ""}`} role="timer" aria-live="polite">
+          Осталось времени: <strong>{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</strong>
+        </div>
+      )}
+
+      {test.canTake && started && test.questions.length > 0 && (
         <form onSubmit={submit}>
           {test.questions.map((q, i) => (
             <div key={q.id} className={styles.question}>
@@ -156,7 +210,7 @@ export default function LearningTestPage() {
           {error && <p className={styles.error}>{error}</p>}
           <div className={styles.actions}>
             <Button type="submit" disabled={submitting}>Отправить ответы</Button>
-            <Button type="button" variant="secondary" onClick={() => setStarted(false)}>Отмена</Button>
+            {!test.timeLimitMinutes && <Button type="button" variant="secondary" onClick={() => setStarted(false)}>Отмена</Button>}
           </div>
         </form>
       )}
@@ -169,7 +223,7 @@ export default function LearningTestPage() {
             const status: StatusKey = a.status === "IN_REVIEW" ? "IN_REVIEW" : a.passed ? "DONE" : "FAILED";
             return (
               <div key={a.id} className={styles.attemptRow}>
-                <span>Попытка {test.attempts.length - i} · {new Date(a.submittedAt).toLocaleDateString("ru-RU")}</span>
+                <span>Попытка {test.attempts.length - i} · {new Date(a.submittedAt).toLocaleDateString("ru-RU")}{a.timedOut ? " · время вышло" : ""}</span>
                 <StatusPill status={status} kind="test" />
               </div>
             );

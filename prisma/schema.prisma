@@ -45,6 +45,7 @@ model User {
   courseAccess    CourseAccess[]
   testAttempts    TestAttempt[]
   testAccess      TestAccess[]
+  testStarts      TestStart[]
   passwordTokens  PasswordToken[]
 }
 
@@ -168,11 +169,14 @@ model Test {
   accessMode   CourseAccessMode @default(OPEN)
   passingScore Int              @default(70)
   maxAttempts  Int              @default(3)
+  timeLimitMinutes Int?        // ограничение по времени в минутах; пусто = без таймера
+  version      Int              @default(1) // растёт, когда меняют вопросы после попыток
   createdAt    DateTime         @default(now())
 
   questions TestQuestion[]
   attempts  TestAttempt[]
   access    TestAccess[]
+  starts    TestStart[]
 }
 
 model TestAccess {
@@ -216,6 +220,9 @@ model TestAttempt {
   score       Int?
   passed      Boolean?
   submittedAt DateTime      @default(now())
+  testVersion Int           @default(1) // версия теста, на которой сделана попытка
+  startedAt   DateTime?
+  timedOut    Boolean       @default(false) // время вышло: засчитано то, что успели ответить
 
   answers TestAnswer[]
 }
@@ -224,11 +231,29 @@ model TestAnswer {
   id                String       @id @default(cuid())
   attempt           TestAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
   attemptId         String
-  question          TestQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  questionId        String
+  question          TestQuestion? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  questionId        String?
   selectedOptionIds Json?
   textAnswer        String?
   isCorrect         Boolean?
+  // Копия вопроса на момент ответа: вопрос потом можно изменить или удалить
+  questionText      String       @default("")
+  questionKind      QuestionKind?
+  questionOrder     Int          @default(0)
+  optionsSnapshot   Json?
+}
+
+// Начатая попытка теста с таймером
+model TestStart {
+  id        String   @id @default(cuid())
+  test      Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  testId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  startedAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@unique([testId, userId])
 }
 
 // --- Self-service: календарь отпусков и тд ---

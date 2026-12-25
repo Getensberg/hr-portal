@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getHRSession } from "@/lib/guards";
 import { parseBody } from "@/lib/validate";
 import { questionUpdateSchema } from "@/lib/schemas";
+import { bumpTestVersionIfUsed } from "@/lib/learning";
 
 export async function PATCH(
   req: NextRequest,
@@ -17,14 +18,6 @@ export async function PATCH(
     select: { id: true, kind: true, testId: true },
   });
   if (!question) return NextResponse.json({ error: "Not found" }, { status: 404 });
-
-  const attempts = await prisma.testAttempt.count({ where: { testId: question.testId } });
-  if (attempts > 0) {
-    return NextResponse.json(
-      { error: "Вопросы нельзя менять: по тесту уже есть попытки" },
-      { status: 409 }
-    );
-  }
 
   const parsed = await parseBody(req, questionUpdateSchema);
   if (!parsed.ok) return parsed.response;
@@ -51,6 +44,8 @@ export async function PATCH(
     }
   });
 
+  // Тест уже проходили: новая версия, старые попытки остаются со своими ответами и оценкой
+  await bumpTestVersionIfUsed(question.testId);
   return NextResponse.json({ id: questionId, updated: true });
 }
 
@@ -64,13 +59,12 @@ export async function DELETE(
 
   const question = await prisma.testQuestion.findUnique({
     where: { id: questionId },
-    select: { test: { select: { _count: { select: { attempts: true } } } } },
+    select: { testId: true },
   });
   if (!question) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (question.test._count.attempts > 0) {
-    return NextResponse.json({ error: "У теста уже есть попытки прохождения, вопросы менять нельзя" }, { status: 409 });
-  }
 
+  // Ответы на удалённый вопрос не пропадают: в них хранится копия вопроса
   await prisma.testQuestion.delete({ where: { id: questionId } });
+  await bumpTestVersionIfUsed(question.testId);
   return NextResponse.json({ id: questionId, deleted: true });
 }

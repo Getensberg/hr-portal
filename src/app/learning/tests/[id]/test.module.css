@@ -53,3 +53,15 @@
   .qHint { margin-left: 0; }
   .actions > * { flex: 1; justify-content: center; }
 }
+
+/* Таймер теста: прилипает к верху, пока отвечаешь */
+.timer {
+  position: sticky; top: 12px; z-index: 20; align-self: flex-start;
+  margin: 4px 0 14px; padding: 10px 16px; border-radius: 12px;
+  background: var(--color-white); border: 1px solid var(--color-border); box-shadow: var(--shadow-active);
+  font-size: 14px; color: var(--color-text-secondary);
+}
+.timer strong { font-family: var(--font-mono); font-size: 16px; color: var(--color-text-primary); margin-left: 6px; }
+.timerLow { border-color: var(--tint-rose-line); background: var(--tint-rose-bg); }
+.timerLow strong { color: var(--tint-rose-fg); }
+@media (max-width: 1024px) { .timer { top: 76px; } }

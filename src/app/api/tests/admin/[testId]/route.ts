@@ -56,6 +56,7 @@ export async function PATCH(
         accessMode: body.accessMode,
         passingScore: body.passingScore,
         maxAttempts: body.maxAttempts,
+        timeLimitMinutes: body.timeLimitMinutes,
         status: body.status,
       },
     });

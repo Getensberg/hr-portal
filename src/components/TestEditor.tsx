@@ -98,6 +98,8 @@ function TestForm({ test, onDeleted }: { test: TestDetail; onDeleted?: () => voi
   const [accessMode, setAccessMode] = useState<"OPEN" | "RESTRICTED">(test.accessMode);
   const [passingScore, setPassingScore] = useState(test.passingScore);
   const [maxAttempts, setMaxAttempts] = useState(test.maxAttempts);
+  // Таймер: пусто — без ограничения по времени
+  const [timeLimit, setTimeLimit] = useState(test.timeLimitMinutes ? String(test.timeLimitMinutes) : "");
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
   const [qText, setQText] = useState("");
@@ -119,6 +121,7 @@ function TestForm({ test, onDeleted }: { test: TestDetail; onDeleted?: () => voi
         description,
         passingScore,
         maxAttempts,
+        timeLimitMinutes: timeLimit.trim() ? Number(timeLimit) : null,
         ...(standalone ? { category, accessMode } : {}),
       }).unwrap();
       setMessage({ text: "Сохранено", error: false });
@@ -163,7 +166,7 @@ function TestForm({ test, onDeleted }: { test: TestDetail; onDeleted?: () => voi
   }
 
   async function handleDeleteQuestion(id: string) {
-    if (!confirm("Удалить этот вопрос?")) return;
+    if (!confirm(attempts > 0 ? "Удалить этот вопрос? Ответы на него в прошлых попытках сохранятся." : "Удалить этот вопрос?")) return;
     try {
       await deleteQuestion(id).unwrap();
     } catch (err: any) {
@@ -186,7 +189,8 @@ function TestForm({ test, onDeleted }: { test: TestDetail; onDeleted?: () => voi
 
       {attempts > 0 && (
         <p className={styles.notice}>
-          Тест уже проходили (попыток: {attempts}). Вопросы менять нельзя, чтобы не исказить результаты. Настройки можно менять.
+          Тест уже проходили (попыток: {attempts}). Вопросы можно менять: у теста появится новая версия{test.version > 1 ? ` (сейчас версия ${test.version})` : ""}.
+          Прошлые попытки сохранят свои ответы и оценку, а цифры в отчёте будут считаться по новой версии отдельно.
         </p>
       )}
 
@@ -216,7 +220,15 @@ function TestForm({ test, onDeleted }: { test: TestDetail; onDeleted?: () => voi
             <label className="text-xs">Максимум попыток</label>
             <input className="input" type="number" min={1} max={20} value={maxAttempts} onChange={(e) => setMaxAttempts(Number(e.target.value))} />
           </div>
+          <div className={styles.numberField}>
+            <label className="text-xs">Время на тест, мин</label>
+            <input className="input" type="number" min={1} max={600} value={timeLimit} onChange={(e) => setTimeLimit(e.target.value)} placeholder="Без ограничения" />
+          </div>
         </div>
+        <p className={styles.hint}>
+          Если указать время, вопросы откроются после кнопки «Начать тест» и пойдёт отсчёт. Когда время выйдет, ответы отправятся сами и засчитается то, что успели.
+          Брошенная на середине попытка с истёкшим временем считается несданной.
+        </p>
         {!standalone && <p className={styles.hint}>Видимость и доступ к этому тесту определяет курс.</p>}
         {message && <p className={message.error ? styles.error : styles.ok}>{message.text}</p>}
         <div className={styles.actions}>
@@ -240,12 +252,10 @@ function TestForm({ test, onDeleted }: { test: TestDetail; onDeleted?: () => voi
                 <strong>{i + 1}. {q.text}</strong>{" "}
                 <span className="text-xs">{q.kind === "OPEN" ? "· свободный ответ, проверяет HR" : "· выбор ответа"}</span>
               </span>
-              {attempts === 0 && (
-                <div className={styles.actions}>
-                  <Button size="sm" variant="secondary" onClick={() => setEditingQuestionId(q.id)}>Изменить</Button>
-                  <Button size="sm" variant="danger" onClick={() => handleDeleteQuestion(q.id)}>Удалить</Button>
-                </div>
-              )}
+              <div className={styles.actions}>
+                <Button size="sm" variant="secondary" onClick={() => setEditingQuestionId(q.id)}>Изменить</Button>
+                <Button size="sm" variant="danger" onClick={() => handleDeleteQuestion(q.id)}>Удалить</Button>
+              </div>
             </div>
             {q.kind === "CHOICE" && (
               <ul className={styles.options}>
@@ -261,7 +271,7 @@ function TestForm({ test, onDeleted }: { test: TestDetail; onDeleted?: () => voi
       )}
       {test.questions.length === 0 && <p className="text-s">Вопросов пока нет</p>}
 
-      {attempts === 0 && (
+      {(
         <>
           <h3 className={styles.subtitle}>Новый вопрос</h3>
           <form onSubmit={submitQuestion} className={styles.form}>
@@ -306,7 +316,6 @@ function TestForm({ test, onDeleted }: { test: TestDetail; onDeleted?: () => voi
           </form>
         </>
       )}
-      {attempts > 0 && qError && <p className={styles.error}>{qError}</p>}
 
       {standalone && test.accessMode === "RESTRICTED" && <AccessBlock test={test} />}
     </div>
