@@ -75,8 +75,14 @@ function matchesSignature(ext: string, b: Uint8Array): boolean {
       return starts(0x47, 0x49, 0x46, 0x38);
     case "webp":
       return starts(0x52, 0x49, 0x46, 0x46);
-    case "pdf":
-      return starts(0x25, 0x50, 0x44, 0x46);
+    case "pdf": {
+      // По стандарту метка «%PDF» может стоять не в самом начале, а в первых 1024 байтах
+      // (так сохраняют некоторые сканеры и программы). Раньше такие PDF отклонялись.
+      for (let i = 0; i + 3 < b.length && i < 1024; i++) {
+        if (b[i] === 0x25 && b[i + 1] === 0x50 && b[i + 2] === 0x44 && b[i + 3] === 0x46) return true;
+      }
+      return false;
+    }
     case "docx":
     case "xlsx":
     case "pptx":
@@ -132,9 +138,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Этот тип файла загружать нельзя" }, { status: 400 });
   }
 
-  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
   if (!matchesSignature(ext, head)) {
-    return NextResponse.json({ error: "Содержимое файла не соответствует его типу" }, { status: 400 });
+    console.warn("[upload] сигнатура не совпала с расширением:", ext, Array.from(head.slice(0, 8)));
+    return NextResponse.json({ error: `Содержимое файла не похоже на .${ext}. Попробуйте пересохранить файл (например, «Сохранить как PDF») и загрузить снова` }, { status: 400 });
   }
 
   if (s3Configured) {
