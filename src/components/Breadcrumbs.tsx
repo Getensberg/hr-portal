@@ -24,6 +24,7 @@ const LABELS: Record<string, string> = {
   profile: "Профиль",
   documents: "Документы",
   gallery: "Галерея",
+  materials: "Дополнительная информация",
   users: PEOPLE_LABEL,
   calendar: "Календарь",
   settings: "Настройки",
@@ -40,12 +41,13 @@ const VIRTUAL_PARENTS: Record<string, { href: string; label: string }> = {
   news: { href: "/knowledge-base", label: "База знаний" },
   documents: { href: "/knowledge-base", label: "База знаний" },
   gallery: { href: "/knowledge-base", label: "База знаний" },
+  materials: { href: "/knowledge-base", label: "База знаний" },
 };
 
 export function Breadcrumbs() {
   const pathname = usePathname();
 
-  const newsMatch = pathname.match(/^\/news\/([^/]+)$/);
+  const newsMatch = pathname.match(/^\/(?:news|materials)\/([^/]+)$/);
   const courseMatch = pathname.match(/^\/admin\/courses\/([^/]+)$/);
   const testMatch = pathname.match(/^\/admin\/tests\/([^/]+)$/);
   const learnCourseMatch = pathname.match(/^\/learning\/courses\/([^/]+)$/);

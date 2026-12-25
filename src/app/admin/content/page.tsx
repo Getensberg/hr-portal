@@ -17,15 +17,18 @@ import { AttachButton } from "@/components/AttachButton";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { FormError } from "@/components/FormError";
 import { getErrorMessage } from "@/lib/errors";
+import { VideoField } from "@/components/VideoField";
+import { splitFiles } from "@/lib/materials";
 import styles from "./content-admin.module.css";
 
-type Tab = "news" | "docs" | "gallery";
+type Tab = "news" | "docs" | "gallery" | "materials";
 type DocFile = { url: string; name: string };
 
 const TABS: { key: Tab; label: string; types: string[]; add: string }[] = [
   { key: "news", label: "Новости и статьи", types: ["NEWS_POST", "KNOWLEDGE_ARTICLE"], add: "Добавить новость" },
   { key: "docs", label: "Документы", types: ["POLICY_DOCUMENT"], add: "Добавить документ" },
   { key: "gallery", label: "Галерея", types: ["GALLERY_ALBUM"], add: "Добавить альбом" },
+  { key: "materials", label: "Доп. информация", types: ["EXTRA_MATERIAL"], add: "Добавить материал" },
 ];
 const NEWS_TYPE_OPTIONS = [
   { value: "NEWS_POST", label: "Новость" },
@@ -79,6 +82,9 @@ export default function AdminContentPage() {
   const [newImage, setNewImage] = useState<File[]>([]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  // Видео материала («Доп. информация»): ссылка или загруженный файл
+  const [videoUrl, setVideoUrl] = useState("");
+  const [videoBusy, setVideoBusy] = useState(false);
 
   const currentTab = TABS.find((t) => t.key === tab)!;
 
@@ -87,7 +93,7 @@ export default function AdminContentPage() {
     [items, currentTab]
   );
   const counts = useMemo(() => {
-    const result: Record<Tab, number> = { news: 0, docs: 0, gallery: 0 };
+    const result: Record<Tab, number> = { news: 0, docs: 0, gallery: 0, materials: 0 };
     for (const t of TABS) result[t.key] = (items ?? []).filter((i) => t.types.includes(i.type)).length;
     return result;
   }, [items]);
@@ -118,9 +124,10 @@ export default function AdminContentPage() {
     setCategory(item?.category ?? presetCategory ?? "");
     setIsImportant(Boolean(item?.isImportant));
     setDriveLink(item && item.type === "GALLERY_ALBUM" ? item.fileUrl ?? "" : "");
-    setExistingFiles(item && item.type === "POLICY_DOCUMENT" ? itemFiles(item) : []);
+    setExistingFiles(item && (item.type === "POLICY_DOCUMENT" || item.type === "EXTRA_MATERIAL") ? itemFiles(item) : []);
+    setVideoUrl(item?.videoUrl ?? "");
     setNewFiles([]);
-    setAttachment(item && item.type !== "POLICY_DOCUMENT" && item.type !== "GALLERY_ALBUM" && item.fileUrl ? { url: item.fileUrl, name: item.fileName || "Файл" } : null);
+    setAttachment(item && (item.type === "NEWS_POST" || item.type === "KNOWLEDGE_ARTICLE") && item.fileUrl ? { url: item.fileUrl, name: item.fileName || "Файл" } : null);
     setNewAttachment([]);
     setExistingImage(item?.imageUrl || null);
     setNewImage([]);
@@ -144,11 +151,13 @@ export default function AdminContentPage() {
     if (!title.trim()) throw new Error("Укажите заголовок");
     if (tab === "gallery" && !driveLink.trim()) throw new Error("Укажите ссылку на папку в Google Drive");
 
-    const type = tab === "news" ? newsType : tab === "docs" ? "POLICY_DOCUMENT" : "GALLERY_ALBUM";
+    const type = tab === "news" ? newsType : tab === "docs" ? "POLICY_DOCUMENT" : tab === "materials" ? "EXTRA_MATERIAL" : "GALLERY_ALBUM";
     const body: Partial<ContentItem> = { title: title.trim(), content, type: type as ContentItem["type"], category: category.trim() || null };
     if (tab === "news") body.isImportant = isImportant;
 
-    if (tab === "docs") {
+    if (tab === "materials") body.videoUrl = videoUrl.trim() || null;
+
+    if (tab === "docs" || tab === "materials") {
       const uploaded: DocFile[] = [];
       for (const f of newFiles) {
         const u = await upload(f);
@@ -314,6 +323,40 @@ export default function AdminContentPage() {
     );
   }
 
+  function renderMaterials() {
+    return (
+      <div className={styles.list}>
+        {visible.map((item) => {
+          const { photos, docs } = splitFiles(item.files);
+          const cover = item.imageUrl || photos[0]?.url;
+          return (
+            <div key={item.id} className={styles.item}>
+              <div className={styles.thumb}>
+                {cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={cover} alt="" />
+                ) : (
+                  <span>{item.videoUrl ? "▶" : "M"}</span>
+                )}
+              </div>
+              <div className={styles.itemBody}>
+                <div className={styles.itemTitle}>{item.title}</div>
+                <div className={styles.meta}>
+                  {item.category && <span className={styles.chip}>{item.category}</span>}
+                  {item.videoUrl && <span>видео</span>}
+                  {photos.length > 0 && <span>{photos.length} фото</span>}
+                  {docs.length > 0 && <span>файлов: {docs.length}</span>}
+                  <span>{formatDate(item.createdAt)}</span>
+                </div>
+              </div>
+              {actions(item)}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
   function renderGallery() {
     return (
       <div className={styles.gallery}>
@@ -379,7 +422,7 @@ export default function AdminContentPage() {
 
           <label className={styles.field}>
             <span className={styles.label}>Заголовок</span>
-            <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tab === "docs" ? "Название документа" : "Заголовок"} />
+            <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tab === "docs" ? "Название документа" : tab === "materials" ? "Например, «Как пользоваться CRM»" : "Заголовок"} />
           </label>
 
           {tab === "news" && (
@@ -398,17 +441,17 @@ export default function AdminContentPage() {
           )}
 
           <label className={styles.field}>
-            <span className={styles.label}>{tab === "gallery" ? "Короткое описание альбома" : tab === "docs" ? "Описание (необязательно)" : "Текст"}</span>
+            <span className={styles.label}>{tab === "gallery" ? "Короткое описание альбома" : tab === "docs" ? "Описание (необязательно)" : tab === "materials" ? "Описание (необязательно)" : "Текст"}</span>
             <textarea className="textarea" value={content} onChange={(e) => setContent(e.target.value)} rows={tab === "news" ? 6 : 3} />
           </label>
 
           <div className={styles.field}>
-            <span className={styles.label}>{tab === "docs" ? "Папка" : "Категория"}</span>
+            <span className={styles.label}>{tab === "docs" ? "Папка" : tab === "materials" ? "Тема" : "Категория"}</span>
             <input
               className="input"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              placeholder={tab === "docs" ? "Выберите папку ниже или введите название новой" : "Необязательно"}
+              placeholder={tab === "docs" ? "Выберите папку ниже или введите название новой" : tab === "materials" ? "Выберите тему ниже или введите новую — по темам материалы группируются" : "Необязательно"}
             />
             {folderNames.length > 0 && (
               <div className={styles.suggest}>
@@ -426,9 +469,16 @@ export default function AdminContentPage() {
             )}
           </div>
 
-          {tab === "docs" && (
+          {tab === "materials" && (
             <div className={styles.field}>
-              <span className={styles.label}>Файлы документа</span>
+              <span className={styles.label}>Видео (необязательно)</span>
+              <VideoField key={editor?.id ?? "new"} value={videoUrl} onChange={setVideoUrl} onBusyChange={setVideoBusy} />
+            </div>
+          )}
+
+          {(tab === "docs" || tab === "materials") && (
+            <div className={styles.field}>
+              <span className={styles.label}>{tab === "materials" ? "Фото и файлы" : "Файлы документа"}</span>
               {existingFiles.length > 0 && (
                 <div className={styles.fileList}>
                   {existingFiles.map((f, i) => (
@@ -449,7 +499,12 @@ export default function AdminContentPage() {
               )}
               {existingFiles.length === 0 && <p className={styles.muted}>Пока нет загруженных файлов</p>}
               <AttachButton files={newFiles} onChange={setNewFiles} label="Добавить файлы" />
-              <p className={styles.hint}>Лишние файлы уберите, новые добавьте и нажмите «Сохранить» — список обновится целиком.</p>
+              <p className={styles.hint}>
+                {tab === "materials"
+                  ? "Фото (JPG, PNG, WebP) покажутся галереей, остальные файлы — списком для скачивания. До 20 МБ на файл. "
+                  : ""}
+                Лишние файлы уберите, новые добавьте и нажмите «Сохранить» — список обновится целиком.
+              </p>
             </div>
           )}
 
@@ -476,7 +531,7 @@ export default function AdminContentPage() {
 
           {tab !== "docs" && (
             <div className={styles.field}>
-              <span className={styles.label}>{tab === "gallery" ? "Обложка альбома" : "Картинка-баннер (необязательно)"}</span>
+              <span className={styles.label}>{tab === "gallery" ? "Обложка альбома" : tab === "materials" ? "Обложка (необязательно, иначе возьмём первое фото)" : "Картинка-баннер (необязательно)"}</span>
               {existingImage && newImage.length === 0 && (
                 <div className={styles.imagePreview}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -490,7 +545,7 @@ export default function AdminContentPage() {
 
           <FormError message={error} />
           <div className={styles.editorActions}>
-            <Button type="submit" disabled={saving}>{saving ? "Сохраняем…" : "Сохранить"}</Button>
+            <Button type="submit" disabled={saving || videoBusy}>{saving ? "Сохраняем…" : "Сохранить"}</Button>
             <Button type="button" variant="secondary" onClick={closeEditor}>Отмена</Button>
           </div>
         </form>
@@ -511,6 +566,7 @@ export default function AdminContentPage() {
       {tab === "news" && renderNews()}
       {tab === "docs" && renderDocs()}
       {tab === "gallery" && renderGallery()}
+      {tab === "materials" && renderMaterials()}
 
       {visible.length === 0 && (
         <p className="text-s">{tabItems.length === 0 ? "Здесь пока ничего нет — добавьте первую запись" : "Ничего не найдено"}</p>

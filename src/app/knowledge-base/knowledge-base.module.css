@@ -35,6 +35,7 @@
 .tintLilac { background: var(--tint-lilac-bg); --fg: var(--tint-lilac-fg); }
 .tintMint { background: var(--tint-mint-bg); --fg: var(--tint-mint-fg); }
 .tintPeach { background: var(--tint-peach-bg); --fg: var(--tint-peach-fg); }
+.tintSky { background: var(--tint-sky-bg); --fg: var(--tint-sky-fg); }
 
 .icon {
   position: relative;

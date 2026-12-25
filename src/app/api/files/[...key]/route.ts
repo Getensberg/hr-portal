@@ -41,11 +41,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
   if (key.startsWith("videos/")) {
     if (!VIDEO_KEY_RE.test(key)) return NextResponse.json({ error: "Not found" }, { status: 404 });
     if (session.user.role !== "HR_ADMIN") {
-      const lesson = await prisma.lesson.findFirst({
-        where: { videoUrl: `/api/files/${key}`, course: courseAccessWhere(session.user.id) },
-        select: { id: true },
-      });
-      if (!lesson) return NextResponse.json({ error: "Not found" }, { status: 404 });
+      const url = `/api/files/${key}`;
+      // Видео из базы знаний видят все сотрудники, видео урока — только те, кому доступен курс
+      const [lesson, material] = await Promise.all([
+        prisma.lesson.findFirst({ where: { videoUrl: url, course: courseAccessWhere(session.user.id) }, select: { id: true } }),
+        prisma.contentItem.findFirst({ where: { videoUrl: url }, select: { id: true } }),
+      ]);
+      if (!lesson && !material) return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     const url = await presignVideoView(key);
     return NextResponse.redirect(url, { status: 302, headers: { "Cache-Control": "private, no-store" } });

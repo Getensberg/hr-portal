@@ -18,6 +18,7 @@ const CONTENT_GROUPS = [
   { type: "KNOWLEDGE_ARTICLE", key: "articles", title: "База знаний" },
   { type: "POLICY_DOCUMENT", key: "docs", title: "Документы" },
   { type: "GALLERY_ALBUM", key: "gallery", title: "Галерея" },
+  { type: "EXTRA_MATERIAL", key: "materials", title: "Дополнительная информация" },
 ] as const;
 
 const day = (d: Date) => d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
@@ -83,7 +84,7 @@ export async function GET(req: NextRequest) {
         id: c.id,
         title: c.title,
         sub: [c.category, g.type === "POLICY_DOCUMENT" ? c.fileName : day(c.createdAt)].filter(Boolean).join(" · "),
-        href: g.type === "POLICY_DOCUMENT" ? `/documents?doc=${c.id}` : g.type === "GALLERY_ALBUM" ? (c.fileUrl || "/gallery") : `/news/${c.id}`,
+        href: g.type === "POLICY_DOCUMENT" ? `/documents?doc=${c.id}` : g.type === "GALLERY_ALBUM" ? (c.fileUrl || "/gallery") : g.type === "EXTRA_MATERIAL" ? `/materials/${c.id}` : `/news/${c.id}`,
       }));
     if (items.length) groups.push({ key: g.key, title: g.title, items });
   }

@@ -21,6 +21,7 @@ const MORE = [
   { href: "/news", label: "Новости" },
   { href: "/documents", label: "Документы" },
   { href: "/gallery", label: "Галерея" },
+  { href: "/materials", label: "Доп. информация" },
   { href: "/org", label: "Оргструктура" },
   { href: "/onboarding", label: "Онбординг" },
   { href: "/jobs", label: "Вакансии" },

@@ -358,7 +358,7 @@ export const referralSchema = z.object({
 
 // ---------- База знаний ----------
 
-export const contentType = z.enum(["KNOWLEDGE_ARTICLE", "NEWS_POST", "POLICY_DOCUMENT", "GALLERY_ALBUM"], { error: "Неизвестный тип материала" });
+export const contentType = z.enum(["KNOWLEDGE_ARTICLE", "NEWS_POST", "POLICY_DOCUMENT", "GALLERY_ALBUM", "EXTRA_MATERIAL"], { error: "Неизвестный тип материала" });
 
 const contentBase = {
   title: z.string({ error: "Укажите заголовок" }).trim().min(1, "Укажите заголовок").max(300, "Заголовок слишком длинный"),
@@ -374,7 +374,9 @@ const contentBase = {
   fileName: z.string().nullish().transform((v) => v ?? undefined),
   imageUrl: safeOptionalUrl.transform((v) => v ?? undefined),
   isImportant: z.boolean().optional(),
-  files: z.array(fileRef).max(30, "Слишком много файлов").nullish().transform((v) => v?.map((f) => ({ url: f.url, name: f.name }))),
+  files: z.array(fileRef).max(50, "Слишком много файлов").nullish().transform((v) => v?.map((f) => ({ url: f.url, name: f.name }))),
+  // Видео: ссылка (YouTube, Rutube, VK) или загруженный файл; пустая строка убирает видео
+  videoUrl: lessonVideo.nullish().transform((v) => (v === undefined ? undefined : v || null)),
 };
 
 export const contentSchema = z.object(contentBase);

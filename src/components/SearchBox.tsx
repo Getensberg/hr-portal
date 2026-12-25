@@ -20,6 +20,7 @@ const SECTIONS: (Hit & { words: string; admin?: boolean })[] = [
   { id: "s-news", title: "Новости", href: "/news", words: "новости новость" },
   { id: "s-docs", title: "Документы", href: "/documents", words: "документы регламенты шаблоны файлы" },
   { id: "s-gal", title: "Галерея", href: "/gallery", words: "галерея фото альбомы" },
+  { id: "s-mat", title: "Дополнительная информация", href: "/materials", words: "дополнительная информация видео фото файлы материалы изучение" },
   { id: "s-org", title: "Оргструктура", href: "/org", words: "оргструктура сотрудники коллеги отделы люди" },
   { id: "s-onb", title: "Онбординг", href: "/onboarding", words: "онбординг адаптация новичок" },
   { id: "s-jobs", title: "Вакансии", href: "/jobs", words: "вакансии рекомендовать друга работа" },

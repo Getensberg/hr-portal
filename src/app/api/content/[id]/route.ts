@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseBody } from "@/lib/validate";
 import { contentSchema } from "@/lib/schemas";
+import { deleteOwnVideo } from "@/lib/s3";
 
 export async function GET(
   req: NextRequest,
@@ -32,6 +33,9 @@ export async function PATCH(
   if (!parsed.ok) return parsed.response;
   const body = parsed.data;
 
+  const before = await prisma.contentItem.findUnique({ where: { id }, select: { videoUrl: true } });
+  if (!before) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
   try {
     const updated = await prisma.contentItem.update({
       where: { id },
@@ -44,8 +48,11 @@ export async function PATCH(
         ...(body.fileUrl !== undefined ? { fileUrl: body.fileUrl, fileName: body.fileName } : {}),
         ...(body.imageUrl !== undefined ? { imageUrl: body.imageUrl } : {}),
         ...(body.files !== undefined ? { files: body.files } : {}),
+        ...(body.videoUrl !== undefined ? { videoUrl: body.videoUrl } : {}),
       },
     });
+    // Видео заменили или убрали: старый загруженный файл больше не нужен
+    if (body.videoUrl !== undefined && before.videoUrl !== updated.videoUrl) await deleteOwnVideo(before.videoUrl);
     return NextResponse.json(updated);
   } catch {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -62,6 +69,8 @@ export async function DELETE(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  await prisma.contentItem.delete({ where: { id } });
+  const removed = await prisma.contentItem.delete({ where: { id }, select: { videoUrl: true } }).catch(() => null);
+  if (!removed) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await deleteOwnVideo(removed.videoUrl);
   return NextResponse.json({ id, deleted: true });
 }

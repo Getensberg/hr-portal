@@ -379,6 +379,7 @@ model ContentItem {
   fileName    String?
   files       Json?
   imageUrl    String?
+  videoUrl    String?     // видео материала: ссылка или загруженный файл (/api/files/videos/...)
   isImportant Boolean     @default(false)
   createdBy   String
   createdAt   DateTime    @default(now())
@@ -390,6 +391,7 @@ enum ContentType {
   NEWS_POST
   POLICY_DOCUMENT
   GALLERY_ALBUM
+  EXTRA_MATERIAL // «Дополнительная информация»: фото, видео и файлы для изучения
 }
 
 // --- Пульс-опросы и ящик предложений ---

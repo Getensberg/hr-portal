@@ -63,6 +63,7 @@ export async function POST(req: NextRequest) {
       ...(body.fileUrl !== undefined ? { fileUrl: body.fileUrl, fileName: body.fileName } : {}),
       ...(body.imageUrl !== undefined ? { imageUrl: body.imageUrl } : {}),
       ...(body.files !== undefined ? { files: body.files } : {}),
+      ...(body.videoUrl !== undefined ? { videoUrl: body.videoUrl } : {}),
     },
   });
   return NextResponse.json(created, { status: 201 });
